@@ -231,3 +231,24 @@ Optional test-only environment variables: `TEST_DATABASE_URL` enables the real P
 ## Next: Phase 4
 
 Student accounts, bookmarks and checklist sync, idempotent deadline emails, resource hub and approved sharing hooks. These features are not implemented in Phase 3.
+
+## Staff access update — 6 December 2026
+
+Apply the additive staff migration before starting this version:
+
+```sh
+pnpm install --frozen-lockfile
+pnpm db:generate
+pnpm db:deploy
+pnpm dev
+```
+
+Restart both apps after migration and sign in again; old cookies are invalidated. Existing admins keep their roles and active status. No reset or reseed is needed. Migration `20261206010000_staff_rbac` adds staff status/session fields, scholarship authorship, FAQs (with the existing public FAQ content) and private contact inquiries. It was tested on isolated localhost PostgreSQL; apply it to your Supabase database using the configured migration connection. No new environment variables are required.
+
+Admins can use `/admin/team` to add named Editors with a temporary password, suspend/activate them, reset passwords or permanently revoke access. Share temporary passwords securely; this implementation does not send invitation emails. First login requires replacing that password and signing in again. Suspension, revocation, resets and password changes invalidate previous sessions. Revoked accounts remain for attribution and cannot be reactivated from Team. The admin CLI remains the way to provision an ADMIN.
+
+Editors can post new scholarships, save their own drafts and submit them as **Pending Admin Verification**. They cannot publish, delete, verify links, edit approved records or access other staff's submissions, settings, moderation, analytics, ingestion, Team, FAQs or inquiries. UI restrictions are backed by API and database ownership guards. Admins see **Posted by** attribution; older records remain unattributed. Staff metadata is excluded from public scholarship responses.
+
+`/admin/faqs` manages ordered draft/published FAQ entries; `/admin/inquiries` reads and resolves messages submitted through Contact. Messages are stored privately, not emailed. Public submission has Origin checks and a dedicated rate limit. Login shows explicit credential/network/rate-limit feedback, a loading indicator and password visibility control.
+
+The public AI assistant is awaiting the user's approval after this step. Student accounts, emails and the original Phase 4 features remain separate future work.
