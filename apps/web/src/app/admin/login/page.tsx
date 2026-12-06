@@ -1,10 +1,12 @@
+import { loginError } from '@/lib/login-errors';
 import { LoginForm } from '@/components/admin/login-form';
 export default async function Login({
   searchParams,
 }: {
-  searchParams: Promise<{ passwordChanged?: string }>;
+  searchParams: Promise<{ passwordChanged?: string; error?: string }>;
 }) {
-  const changed = (await searchParams).passwordChanged === 'true';
+  const params = await searchParams;
+  const changed = params.passwordChanged === 'true';
   return (
     <main className="card login">
       <p className="brand">scholara✳</p>
@@ -13,7 +15,7 @@ export default async function Login({
       {changed && (
         <p role="status">Password changed. Sign in with your new password.</p>
       )}
-      <LoginForm />
+      <LoginForm initialError={loginError(params.error)} />
     </main>
   );
 }

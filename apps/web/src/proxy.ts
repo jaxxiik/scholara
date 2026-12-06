@@ -81,7 +81,14 @@ export async function proxy(req: NextRequest) {
     }
     return NextResponse.next();
   }
-  if (req.nextUrl.pathname === '/admin/login') return NextResponse.next();
+  if (['/admin/login', '/staff/login'].includes(req.nextUrl.pathname)) {
+    if (
+      req.nextUrl.searchParams.has('password') ||
+      req.nextUrl.searchParams.has('email')
+    )
+      return NextResponse.redirect(new URL(req.nextUrl.pathname, req.url), 303);
+    return NextResponse.next();
+  }
   const token = req.cookies.get('scholara_admin')?.value;
   try {
     if (!token || !process.env.ADMIN_JWT_SECRET) throw new Error();
@@ -104,6 +111,7 @@ export async function proxy(req: NextRequest) {
 export const config = {
   matcher: [
     '/admin/:path*',
+    '/staff/login',
     '/scholarships/:slug',
     '/scholarships/country/:country',
     '/scholarships/degree/:degree',

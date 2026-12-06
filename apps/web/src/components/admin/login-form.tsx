@@ -1,18 +1,29 @@
 'use client';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { loginErrors } from '@/lib/login-errors';
 import { useRouter } from 'next/navigation';
 const invalid =
   'Invalid email or password. Please check your credentials and try again.';
-export function LoginForm() {
-  const [error, setError] = useState(''),
+export function LoginForm({
+  initialError = '',
+  portal = 'admin',
+}: {
+  initialError?: string;
+  portal?: 'admin' | 'staff';
+}) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
+  const [error, setError] = useState(initialError),
     [busy, setBusy] = useState(false),
     [visible, setVisible] = useState(false),
-    [invalidFields, setInvalidFields] = useState(false);
+    [invalidFields, setInvalidFields] = useState(initialError === invalid);
   const alert = useRef<HTMLParagraphElement>(null);
   const router = useRouter();
   return (
     <form
       className="stack staff-login-form"
+      method="post"
+      action={'/auth/login?portal=' + portal}
       aria-busy={busy}
       onSubmit={async (e) => {
         e.preventDefault();
@@ -35,7 +46,9 @@ export function LoginForm() {
                 ? invalid
                 : r.status === 429
                   ? 'Too many sign-in attempts. Please wait before trying again.'
-                  : 'Sign-in is temporarily unavailable. Please try again.',
+                  : r.status === 403
+                    ? loginErrors.origin
+                    : loginErrors.unavailable,
             );
             requestAnimationFrame(() => alert.current?.focus());
             return;
@@ -83,6 +96,7 @@ export function LoginForm() {
         />
         <button
           className="password-toggle"
+          disabled={!ready}
           type="button"
           aria-label={visible ? 'Hide password' : 'Show password'}
           aria-pressed={visible}
@@ -102,7 +116,13 @@ export function LoginForm() {
           {error}
         </p>
       )}
-      <button disabled={busy}>
+      <noscript>
+        <p>
+          JavaScript is disabled. You can still sign in securely; password
+          visibility requires JavaScript.
+        </p>
+      </noscript>
+      <button type="submit" disabled={busy}>
         {busy && <span className="loading-spinner" aria-hidden="true" />}
         {busy ? 'Signing in…' : 'Sign in'}
       </button>

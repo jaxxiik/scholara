@@ -13,3 +13,8 @@ test-results/
 .next-phase2/
 **/.next-size/
 artifacts/
+
+**/.next-dev/
+
+# Keep all isolated Next.js build outputs out of source control.
+**/.next-*/

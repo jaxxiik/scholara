@@ -1,6 +1,10 @@
 import type { NextConfig } from 'next';
+import { PHASE_DEVELOPMENT_SERVER } from 'next/constants';
 const config: NextConfig = {
-  distDir: process.env.SCHOLARA_DIST_DIR ?? '.next',
+  allowedDevOrigins: (process.env.DEV_ALLOWED_ORIGINS ?? '')
+    .split(',')
+    .filter(Boolean)
+    .map((v) => new URL(v.trim()).hostname),
   transpilePackages: ['@scholara/shared'],
   images: {
     formats: ['image/avif', 'image/webp'],
@@ -25,10 +29,18 @@ const config: NextConfig = {
   async headers() {
     return [
       {
-        source: '/admin/:path*',
-        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+        source: '/:portal(admin|staff)/:path*',
+        headers: [
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+          { key: 'Referrer-Policy', value: 'same-origin' },
+        ],
       },
     ];
   },
 };
-export default config;
+export default (phase: string): NextConfig => ({
+  ...config,
+  distDir:
+    process.env.SCHOLARA_DIST_DIR ??
+    (phase === PHASE_DEVELOPMENT_SERVER ? '.next-dev' : '.next'),
+});
