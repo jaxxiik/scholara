@@ -52,30 +52,43 @@ export class JsonLlmProvider implements LlmProvider {
     }
   }
   private async extractStructured(source: ExtractionSource) {
+    return this.structured(
+      aiExtractionSchema,
+      extractionJsonSchema,
+      rules,
+      JSON.stringify({ sourceUrl: source.sourceUrl, sourceText: source.text }),
+      source.signal,
+      8000,
+    );
+  }
+  async structured<T>(
+    schema: z.ZodType<T>,
+    jsonSchema: unknown,
+    instruction: string,
+    prompt: string,
+    signal?: AbortSignal,
+    maxTokens = 1000,
+  ): Promise<T> {
     const isGemini = this.provider === 'gemini';
     const key = isGemini ? config.GEMINI_API_KEY : config.GROQ_API_KEY;
     if (!key) throw new AppError(503, 'Selected AI provider is not configured');
-    const prompt = JSON.stringify({
-      sourceUrl: source.sourceUrl,
-      sourceText: source.text,
-    });
     const url = isGemini
       ? `https://generativelanguage.googleapis.com/v1beta/models/${config.GEMINI_MODEL}:generateContent`
       : 'https://api.groq.com/openai/v1/chat/completions';
     const body = isGemini
       ? {
-          systemInstruction: { parts: [{ text: rules }] },
+          systemInstruction: { parts: [{ text: instruction }] },
           contents: [{ role: 'user', parts: [{ text: prompt }] }],
           generationConfig: {
             responseMimeType: 'application/json',
-            responseJsonSchema: extractionJsonSchema,
-            maxOutputTokens: 8000,
+            responseJsonSchema: jsonSchema,
+            maxOutputTokens: maxTokens,
           },
         }
       : {
           model: config.GROQ_MODEL,
           messages: [
-            { role: 'system', content: rules },
+            { role: 'system', content: instruction },
             { role: 'user', content: prompt },
           ],
           response_format: {
@@ -83,10 +96,10 @@ export class JsonLlmProvider implements LlmProvider {
             json_schema: {
               name: 'scholarship_extraction',
               strict: false,
-              schema: extractionJsonSchema,
+              schema: jsonSchema,
             },
           },
-          max_completion_tokens: 8000,
+          max_completion_tokens: maxTokens,
         };
     const response = await this.send(url, {
       method: 'POST',
@@ -99,7 +112,7 @@ export class JsonLlmProvider implements LlmProvider {
       body: JSON.stringify(body),
       signal: AbortSignal.any([
         AbortSignal.timeout(20000),
-        ...(source.signal ? [source.signal] : []),
+        ...(signal ? [signal] : []),
       ]),
     });
     if (!response.ok)
@@ -124,7 +137,7 @@ export class JsonLlmProvider implements LlmProvider {
         throw new AppError(502, 'AI response was incomplete');
       text = choice.message.content;
     }
-    return aiExtractionSchema.parse(JSON.parse(text));
+    return schema.parse(JSON.parse(text));
   }
 }
 export class FallbackLlmProvider implements LlmProvider {

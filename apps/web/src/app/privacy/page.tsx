@@ -86,11 +86,17 @@ export default function Privacy() {
           Hosting and database providers process the information needed to run
           the service. Staff AI extraction sends the supplied scholarship source
           text and source URL to the configured Google Gemini or Groq service.
-          This is a staff publishing tool, not a public chat. Official
-          scholarship portals and WhatsApp are separate services with their own
-          privacy practices; their policies apply when you follow those links.
-          No advertising or social tracking scripts are currently loaded by
-          Scholara.
+          The optional Ask Scholara AI assistant sends your current question and
+          up to three previous questions to the configured Google Gemini or Groq
+          service to interpret search criteria. Scholarship records and FAQs
+          supply the displayed answers; staff accounts and private inquiries are
+          never assistant context. Chats remain in page memory, are not saved by
+          Scholara, and disappear when closed or refreshed. Provider retention
+          is governed by the selected provider’s policies. Do not submit
+          personal details, passwords or documents. Official scholarship portals
+          and WhatsApp are separate services with their own privacy practices;
+          their policies apply when you follow those links. No advertising or
+          social tracking scripts are currently loaded by Scholara.
         </p>
       </section>
       <section>

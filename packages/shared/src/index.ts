@@ -623,3 +623,66 @@ export const inquiryInputSchema = z
   .strict();
 export const inquiryStatusSchema = z.object({ resolved: z.boolean() }).strict();
 export type FaqEntry = z.infer<typeof faqInputSchema> & { id: string };
+
+// Public assistant accepts questions only; no client-supplied context, roles or URLs.
+export const assistantRequestSchema = z
+  .object({
+    message: z.string().trim().min(1).max(800),
+    previousQuestions: z
+      .array(z.string().trim().min(1).max(800))
+      .max(3)
+      .default([]),
+  })
+  .strict();
+export const assistantPlanSchema = z
+  .object({
+    intent: z.enum([
+      'SEARCH',
+      'COSTS',
+      'VERIFICATION',
+      'USAGE',
+      'FAQ',
+      'OTHER',
+    ]),
+    q: z.string().trim().max(100).nullable(),
+    hostCountry: isoCountry.nullable(),
+    eligibleCountry: isoCountry.nullable(),
+    eligibleRegion: regionSchema.nullable(),
+    degreeLevel: z.enum(degreeLevels).nullable(),
+    fundingType: scholarshipFields.shape.fundingType.nullable(),
+    englishRequirement: z
+      .enum(['REQUIRED', 'WAIVED', 'ALTERNATIVE_ACCEPTED'])
+      .nullable(),
+    eligibilityScope: z
+      .enum(['WORLDWIDE', 'CONTINENTS', 'COUNTRIES'])
+      .nullable(),
+    openToAfricanStudents: z.boolean().nullable(),
+    deadlineWindow: z
+      .enum(['closingSoon', 'next3Months', 'rolling', 'open'])
+      .nullable(),
+  })
+  .strict();
+export type AssistantPlan = z.infer<typeof assistantPlanSchema>;
+export type AssistantRequest = z.infer<typeof assistantRequestSchema>;
+export const assistantResponseSchema = z
+  .object({
+    mode: z.enum(['AI', 'BASIC']),
+    answer: z.array(z.string().max(5000)).min(1).max(8),
+    sources: z
+      .array(
+        z
+          .object({
+            title: z.string().max(300),
+            href: z
+              .string()
+              .max(1200)
+              .regex(
+                /^\/(?:scholarships(?:[/?][a-zA-Z0-9%?=&+._~-]*)?|faq|how-we-verify|contact)$/,
+              ),
+          })
+          .strict(),
+      )
+      .max(5),
+  })
+  .strict();
+export type AssistantResponse = z.infer<typeof assistantResponseSchema>;

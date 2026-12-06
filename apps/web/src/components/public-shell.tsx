@@ -1,3 +1,4 @@
+import { AssistantLauncher } from './assistant/launcher';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { CookiePreferences } from './cookie-preferences';
@@ -163,6 +164,7 @@ export function PublicFooter() {
         </div>
       </footer>
       <CookiePreferences />
+      <AssistantLauncher />
       <Suspense fallback={null}>
         <PublicExperience />
       </Suspense>

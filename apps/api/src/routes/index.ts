@@ -1,3 +1,4 @@
+import { assistant } from '../controllers/assistant';
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import multer from 'multer';
@@ -42,6 +43,16 @@ router.post(
     legacyHeaders: false,
   }),
   event,
+);
+router.post(
+  '/assistant',
+  rateLimit({
+    windowMs: 15 * 60000,
+    limit: 8,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+  }),
+  assistant,
 );
 router.get('/faqs', content.publicFaqs);
 router.post(
