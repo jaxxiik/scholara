@@ -48,7 +48,7 @@ Open http://localhost:3000 and http://localhost:3000/admin/login. API health: ht
 
 The public experience uses Warm Alabaster (#F6F7F2), Deep Forest Green (#133022), Electric Lime (#B8F36A) and white bordered cards. Newsreader display type and Plus Jakarta Sans UI/body type are self-hosted WOFF2 Latin variable subsets; their OFL licenses are included in `apps/web/public/fonts`. No visitor requests to Google Fonts, animation library or social tracking scripts are required.
 
-- Sticky blurred header with Find Scholarships, How We Verify, About, Contact and the existing protected Staff Portal; keyboard-friendly native mobile menu.
+- Sticky blurred header with Find Scholarships, How We Verify, About, Contact with keyboard-friendly native mobile menu. Staff login links are private and omitted from public navigation.
 - One homepage search, four URL-synced quick filters, an explicitly illustrative coverage showcase, responsive directory, immediately submitted sorting (Apply filters remains the no-JS fallback), full-height sidebar and bottom-aligned card links. IntersectionObserver reveals and docking use normal document scrolling; reduced-motion preferences disable transitions. Filters remain plain GET forms.
 - Dedicated `/about`, `/how-we-verify`, `/contact`, `/faq` and `/privacy` pages; four-column footer, vector social placeholders and the supplied WhatsApp support link. Privacy is a readable page, cookie preferences a native focus-contained dialog.
 - First-visit consent card with Accept All and Essential Only. Choice is stored under `scholara-consent-v1`. Optional VIEW/OUTBOUND_CLICK events stay off until analytics is enabled; changes apply without a reload and also synchronize across tabs. Staff session cookies, local document checklists and privacy preferences are essential features. No ad tracking has been introduced. Future optional categories must change the consent version before activation.
@@ -264,3 +264,39 @@ The model returns validated search intent/criteria only. Displayed answers are a
 `POST /api/v1/assistant` takes `{ "message": "...", "previousQuestions": [] }`; question length is 800 characters, with at most three previous questions. Trusted Origin and rate limits apply (8 requests per 15 minutes per client, two concurrent assistant requests, 60 interpretation attempts/hour per API process). In-memory limits reset on restart and are per-instance. Requests have bounded provider timeouts. The client sends no cookies, and the endpoint sets no cookies. Chat stays in page memory and is cleared when closed, cleared manually or refreshed. It is not saved to localStorage or the database. Gemini/Groq process questions when used; the drawer and Privacy Policy disclose this. Private inquiries, staff records and unpublished scholarships are never context.
 
 The structured transport follows the provider contracts: [Gemini structured output](https://ai.google.dev/gemini-api/docs/structured-output), [Groq structured output](https://console.groq.com/docs/structured-outputs). See VERIFICATION.md for local test evidence and the live-provider verification limit. Original Phase 4 student accounts, bookmarks and emails remain future work.
+
+## Private portals and .env account setup
+
+Open **`/admin/login`** for Admin access and **`/staff/login`** for staff access (for example, `http://localhost:3000/staff/login`). Neither link appears in the public header, mobile menu or footer. Both pages are noindex, and robots.txt excludes `/admin` and `/staff`. The public shell no longer contains telephone numbers or WhatsApp links; direct telephone/WhatsApp support remains on Contact and Privacy pages.
+
+Fill these fields in **`apps/api/.env`**, which is ignored by Git. Use different email addresses and different passwords of 12–256 characters. Quote passwords in dotenv syntax when they contain `#` or spaces. Never put account passwords in `apps/web/.env.local` or NEXT_PUBLIC variables.
+
+```dotenv
+ADMIN_NAME=Administrator
+ADMIN_EMAIL=your-admin-email@example.com
+ADMIN_PASSWORD="your-chosen-admin-password"
+DEMO_STAFF_NAME=Demo Editor
+DEMO_STAFF_EMAIL=your-demo-editor@example.com
+DEMO_STAFF_PASSWORD="a-different-temporary-password"
+```
+
+From the repository root, after applying any pending earlier migrations:
+
+```sh
+pnpm db:generate
+pnpm db:deploy
+pnpm accounts:setup
+pnpm dev
+```
+
+`accounts:setup` explicitly creates missing accounts with argon2id hashes. The demo staff fields are optional as a pair; leave both blank to create only the Admin. The demo account is a restricted EDITOR and must choose a private password at first sign-in. This command is never run on server startup and normal reruns leave existing passwords and access status unchanged. It refuses role conflicts instead of promoting an existing Editor.
+
+If you already have an active Admin with the configured ADMIN_EMAIL and want to set its password to ADMIN_PASSWORD, run this explicit command:
+
+```sh
+pnpm accounts:setup --reset-admin-password
+```
+
+That resets only the configured active ADMIN and invalidates its previous sessions. It never resets an existing Editor password, restores suspended/revoked access or changes account roles. Bootstrap passwords can be removed from .env after setup; runtime sign-in uses the stored password hash, not .env. Changing .env alone does not change an existing login password.
+
+Admins manage normal staff from **Team & Staff**: enter a name, email and custom temporary password, then privately share the `/staff/login` link. First sign-in forces password replacement and a fresh sign-in through the staff page. The chosen replacement is never returned to an Admin or copied into .env. Admins can suspend, activate, permanently revoke or issue a new temporary password; resets again force replacement, and suspension/revocation invalidates existing sessions. No new migration or runtime environment variables are required for these portal changes; the six setup fields are used only by the CLI.
