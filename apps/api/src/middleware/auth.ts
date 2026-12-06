@@ -1,13 +1,19 @@
 import type { RequestHandler } from 'express';
-import { ADMIN_COOKIE, verifyAdmin } from '../services/auth';
+import { ADMIN_COOKIE, verifyAdminSession } from '../services/auth';
 import { adminRepository } from '../repositories/admin';
 import { AppError } from '../errors';
 export const requireAdmin: RequestHandler = async (req, res, next) => {
   try {
     const token = req.cookies?.[ADMIN_COOKIE];
     if (typeof token !== 'string') throw new AppError(401, 'Sign in required');
-    const admin = await adminRepository.byId(verifyAdmin(token));
-    if (!admin) throw new AppError(401, 'Sign in required');
+    const session = verifyAdminSession(token);
+    const admin = await adminRepository.byId(session.id);
+    if (
+      !admin ||
+      admin.status !== 'ACTIVE' ||
+      admin.sessionVersion !== session.version
+    )
+      throw new AppError(401, 'Sign in required');
     res.locals.admin = admin;
     next();
   } catch {
@@ -17,5 +23,11 @@ export const requireAdmin: RequestHandler = async (req, res, next) => {
 export const requireOwner: RequestHandler = (_req, res, next) => {
   if (res.locals.admin.role !== 'ADMIN')
     return next(new AppError(403, 'Administrator role required'));
+  next();
+};
+
+export const requirePasswordChanged: RequestHandler = (_req, res, next) => {
+  if (res.locals.admin.mustChangePassword)
+    return next(new AppError(403, 'Password change required'));
   next();
 };

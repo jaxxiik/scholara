@@ -1884,3 +1884,64 @@ a {
     bottom: 2px;
   }
 }
+.staff-login-form {
+  gap: 0.65rem;
+}
+.staff-login-form input[aria-invalid='true'] {
+  border: 1px solid #b91c1c;
+  box-shadow: 0 0 0 1px #b91c1c18;
+}
+.login-error {
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  padding: 0.8rem;
+  font-size: 0.85rem;
+}
+.password-control {
+  position: relative;
+  display: flex;
+}
+.password-control input {
+  padding-right: 4.5rem;
+}
+.password-toggle {
+  position: absolute;
+  right: 0.25rem;
+  top: 0.25rem;
+  bottom: 0.25rem;
+  padding: 0.2rem 0.65rem;
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.75rem;
+}
+.password-toggle:hover:not(:disabled) {
+  background: #e9eee3;
+}
+.loading-spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #ffffff55;
+  border-top-color: #b8f36a;
+  border-radius: 50%;
+  animation: staff-spin 0.7s linear infinite;
+}
+@keyframes staff-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.staff-suspended {
+  background: #fff1d5;
+  color: #6b4b14;
+}
+.staff-revoked {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+.staff-active {
+  background: #e6f4d7;
+  color: #133022;
+}

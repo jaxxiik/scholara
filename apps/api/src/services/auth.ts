@@ -10,23 +10,31 @@ export const cookieOptions = {
   sameSite: 'lax' as const,
   path: '/',
 };
-export function signAdmin(id: string) {
-  return jwt.sign({ kind: 'admin' }, config.ADMIN_JWT_SECRET, {
+export function signAdmin(id: string, version = 0) {
+  return jwt.sign({ kind: 'admin', version }, config.ADMIN_JWT_SECRET, {
     subject: id,
     issuer: 'scholara-api',
     audience: 'scholara-admin',
     expiresIn: '30m',
   });
 }
-export function verifyAdmin(token: string) {
+export function verifyAdminSession(token: string) {
   const p = jwt.verify(token, config.ADMIN_JWT_SECRET, {
     algorithms: ['HS256'],
     issuer: 'scholara-api',
     audience: 'scholara-admin',
   });
-  if (typeof p === 'string' || p.kind !== 'admin' || !p.sub)
+  if (
+    typeof p === 'string' ||
+    p.kind !== 'admin' ||
+    !p.sub ||
+    !Number.isInteger(p.version)
+  )
     throw new AppError(401, 'Invalid session');
-  return p.sub;
+  return { id: p.sub, version: p.version as number };
+}
+export function verifyAdmin(token: string) {
+  return verifyAdminSession(token).id;
 }
 let dummyHash: Promise<string> | undefined;
 export async function login(email: string, password: string) {
@@ -38,10 +46,17 @@ export async function login(email: string, password: string) {
     admin?.passwordHash ?? (await dummyHash),
     password,
   );
-  if (!admin || !valid) throw new AppError(401, 'Invalid email or password');
+  if (!admin || !valid || admin.status !== 'ACTIVE')
+    throw new AppError(401, 'Invalid email or password');
   await adminRepository.login(admin.id);
   return {
-    token: signAdmin(admin.id),
-    admin: { id: admin.id, email: admin.email, role: admin.role },
+    token: signAdmin(admin.id, admin.sessionVersion),
+    admin: {
+      id: admin.id,
+      email: admin.email,
+      name: admin.name,
+      role: admin.role,
+      mustChangePassword: admin.mustChangePassword,
+    },
   };
 }

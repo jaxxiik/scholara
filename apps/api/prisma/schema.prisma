@@ -107,7 +107,7 @@ model Scholarship {
   minWorkExperienceYears Float?
   openToAfricanStudents  Boolean             @default(false)
   eligibleRegions        Region[]
-  eligibilityScope       EligibilityScope @default(UNSPECIFIED)
+  eligibilityScope       EligibilityScope    @default(UNSPECIFIED)
   eligibleCountries      String[]
   excludedCountries      String[]
   deadline               DateTime?           @db.Date
@@ -125,6 +125,9 @@ model Scholarship {
   intakeYear             Int?
   dedupeKey              String              @unique
   isSample               Boolean             @default(false)
+  postedById             String?
+  postedByName           String?
+  postedBy               AdminUser?          @relation(fields: [postedById], references: [id], onDelete: SetNull)
   publishedAt            DateTime?
   createdAt              DateTime            @default(now())
   updatedAt              DateTime            @updatedAt
@@ -133,6 +136,7 @@ model Scholarship {
   alerts                 DeadlineAlertLog[]
   events                 ScholarshipEvent[]
 
+  @@index([postedById, status])
   @@index([status, deadline])
   @@index([status, publishedAt])
   @@index([hostCountry, fundingType])
@@ -148,12 +152,17 @@ model Scholarship {
 }
 
 model AdminUser {
-  id           String    @id @default(cuid())
-  email        String    @unique
-  passwordHash String
-  role         AdminRole @default(ADMIN)
-  lastLoginAt  DateTime?
-  createdAt    DateTime  @default(now())
+  id                 String        @id @default(cuid())
+  email              String        @unique
+  passwordHash       String
+  name               String?
+  role               AdminRole     @default(EDITOR)
+  status             StaffStatus   @default(ACTIVE)
+  sessionVersion     Int           @default(0)
+  mustChangePassword Boolean       @default(false)
+  scholarships       Scholarship[]
+  lastLoginAt        DateTime?
+  createdAt          DateTime      @default(now())
 }
 
 model User {
@@ -270,8 +279,37 @@ model JobLock {
 }
 
 enum EligibilityScope {
- UNSPECIFIED
- WORLDWIDE
- CONTINENTS
- COUNTRIES
+  UNSPECIFIED
+  WORLDWIDE
+  CONTINENTS
+  COUNTRIES
+}
+
+enum StaffStatus {
+  ACTIVE
+  SUSPENDED
+  REVOKED
+}
+
+model Faq {
+  id        String   @id @default(cuid())
+  question  String
+  answer    String
+  published Boolean  @default(false)
+  position  Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([published, position])
+}
+
+model Inquiry {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  message   String
+  resolved  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([resolved, createdAt])
 }

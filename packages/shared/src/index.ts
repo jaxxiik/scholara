@@ -560,3 +560,66 @@ export function isWorldwide(v: {
 }) {
   return v.eligibleRegions.includes('GLOBAL') && !v.excludedCountries.length;
 }
+
+export const staffCreateSchema = z
+  .object({
+    name: z.string().trim().min(2).max(120),
+    email: z
+      .string()
+      .email()
+      .max(254)
+      .transform((v) => v.toLowerCase()),
+    temporaryPassword: z.string().min(12).max(256),
+    role: z.literal('EDITOR').default('EDITOR'),
+  })
+  .strict();
+export const staffStatusSchema = z
+  .object({ status: z.enum(['ACTIVE', 'SUSPENDED', 'REVOKED']) })
+  .strict();
+export const staffPasswordSchema = z
+  .object({ temporaryPassword: z.string().min(12).max(256) })
+  .strict();
+export const passwordChangeSchema = z
+  .object({
+    currentPassword: z.string().min(1).max(256),
+    newPassword: z.string().min(12).max(256),
+  })
+  .strict()
+  .refine((v) => v.currentPassword !== v.newPassword, {
+    path: ['newPassword'],
+    message: 'Choose a different password',
+  });
+export type StaffActor = {
+  id: string;
+  email: string;
+  name: string | null;
+  role: 'ADMIN' | 'EDITOR';
+  status: 'ACTIVE' | 'SUSPENDED' | 'REVOKED';
+  sessionVersion: number;
+  mustChangePassword: boolean;
+};
+export type StaffScholarship = Scholarship & {
+  postedById: string | null;
+  postedByName: string | null;
+};
+export const faqInputSchema = z
+  .object({
+    question: z.string().trim().min(5).max(250),
+    answer: z.string().trim().min(10).max(6000),
+    published: z.boolean().default(false),
+    position: z.number().int().min(0).max(10000).default(0),
+  })
+  .strict();
+export const inquiryInputSchema = z
+  .object({
+    name: z.string().trim().min(2).max(120),
+    email: z
+      .string()
+      .email()
+      .max(254)
+      .transform((v) => v.toLowerCase()),
+    message: z.string().trim().min(10).max(4000),
+  })
+  .strict();
+export const inquiryStatusSchema = z.object({ resolved: z.boolean() }).strict();
+export type FaqEntry = z.infer<typeof faqInputSchema> & { id: string };

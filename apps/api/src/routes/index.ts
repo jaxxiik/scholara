@@ -1,12 +1,18 @@
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import multer from 'multer';
+import * as staff from '../controllers/staff';
+import * as content from '../controllers/content';
 import { job } from '../controllers/jobs';
 import * as ingestion from '../controllers/ingestion';
 import * as auth from '../controllers/auth';
 import { event } from '../controllers/events';
 import * as scholarships from '../controllers/scholarships';
-import { requireAdmin, requireOwner } from '../middleware/auth';
+import {
+  requireAdmin,
+  requireOwner,
+  requirePasswordChanged,
+} from '../middleware/auth';
 import * as publishing from '../controllers/publishing';
 export const router = Router();
 const loginLimit = rateLimit({
@@ -37,15 +43,53 @@ router.post(
   }),
   event,
 );
+router.get('/faqs', content.publicFaqs);
+router.post(
+  '/inquiries',
+  rateLimit({
+    windowMs: 3600000,
+    limit: 5,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+  }),
+  content.inquiry,
+);
 router.get('/sitemap-data', publishing.sitemap);
 router.get('/meta/filters', publishing.facets);
 const admin = Router();
 admin.use(requireAdmin);
+admin.post(
+  '/auth/password',
+  rateLimit({
+    windowMs: 15 * 60000,
+    limit: 10,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+  }),
+  staff.password,
+);
+admin.use(requirePasswordChanged);
+admin.get('/staff', requireOwner, staff.list);
+admin.post('/staff', requireOwner, staff.create);
+admin.put('/staff/:id/status', requireOwner, staff.status);
+admin.post('/staff/:id/password', requireOwner, staff.reset);
+admin.get('/faqs', requireOwner, content.faqs);
+admin.post('/faqs', requireOwner, content.createFaq);
+admin.put('/faqs/:id', requireOwner, content.updateFaq);
+admin.delete('/faqs/:id', requireOwner, content.deleteFaq);
+admin.get('/inquiries', requireOwner, content.inquiries);
+admin.put('/inquiries/:id', requireOwner, content.resolve);
 admin.get('/scholarships', scholarships.list(true));
 admin.post('/scholarships', scholarships.create);
 admin.get('/scholarships/:id', scholarships.adminDetail);
 admin.put('/scholarships/:id', scholarships.update);
 admin.delete('/scholarships/:id', requireOwner, scholarships.remove);
+admin.post(
+  '/scholarships/:id/verify',
+  requireOwner,
+  aiLimit,
+  scholarships.verify,
+);
 admin.post(
   '/banners',
   multer({
@@ -60,13 +104,13 @@ admin.post(
   }).single('image'),
   scholarships.banner,
 );
-admin.get('/moderation', publishing.pending);
+admin.get('/moderation', requireOwner, publishing.pending);
 admin.post('/moderation/bulk-approve', requireOwner, publishing.bulk);
 admin.post('/moderation/:id/:action', requireOwner, publishing.moderate);
-admin.get('/settings', publishing.settings);
+admin.get('/settings', requireOwner, publishing.settings);
 admin.put('/settings', requireOwner, publishing.saveSettings);
-admin.get('/analytics', publishing.analytics);
-admin.post('/ai/magic-paste', aiLimit, ingestion.magic);
+admin.get('/analytics', requireOwner, publishing.analytics);
+admin.post('/ai/magic-paste', requireOwner, aiLimit, ingestion.magic);
 admin.get('/ingestion/sources', requireOwner, ingestion.sources);
 admin.post('/ingestion/sources', requireOwner, ingestion.create);
 admin.put('/ingestion/sources/:id', requireOwner, ingestion.update);

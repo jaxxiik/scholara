@@ -10,28 +10,41 @@ export default async function Workspace({
   return (
     <div className="admin">
       <aside className="sidebar">
-        <Link href="/admin" className="brand">
+        <Link prefetch={false} href="/admin" className="brand">
           scholara✳
         </Link>
         <p>Publishing workspace</p>
         <nav aria-label="Administration">
           {[
-            ['/admin', 'Overview'],
-            ['/admin/scholarships', 'Scholarships'],
-            ['/admin/moderation', 'Moderation'],
             ...(admin.role === 'ADMIN'
-              ? [['/admin/ingestion', 'Ingestion']]
-              : []),
-            ['/admin/settings', 'Settings'],
-            ['/admin/analytics', 'Analytics'],
+              ? [
+                  ['/admin', 'Overview'],
+                  ['/admin/scholarships', 'Scholarships'],
+                  ['/admin/moderation', 'Moderation'],
+                  ['/admin/team', 'Team & Staff'],
+                  ['/admin/ingestion', 'Ingestion'],
+                  ['/admin/settings', 'Site Settings'],
+                  ['/admin/faqs', 'FAQs'],
+                  ['/admin/inquiries', 'Inquiries'],
+                  ['/admin/analytics', 'Analytics'],
+                ]
+              : [
+                  ['/admin/scholarships/new', 'Post New Scholarship'],
+                  ['/admin/scholarships', 'My Draft Submissions'],
+                ]),
+            ['/admin/password', 'Change Password'],
             ['/', 'View site ↗'],
           ].map(([url, label]) => (
-            <Link href={url} key={url}>
+            <Link prefetch={false} href={url} key={url}>
               {label}
             </Link>
           ))}
         </nav>
-        <p>{admin.email}</p>
+        <p>
+          {admin.name ?? admin.email}
+          <br />
+          <span className="badge">{admin.role}</span>
+        </p>
         <Logout />
       </aside>
       <main>{children}</main>

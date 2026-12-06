@@ -1,8 +1,9 @@
-import { adminApi } from '@/lib/admin';
+import { adminApi, requireAdministrator } from '@/lib/admin';
 import { Moderation } from '@/components/admin/moderation';
-import type { Scholarship } from '@scholara/shared';
+import type { StaffScholarship } from '@scholara/shared';
 export default async function ModerationPage() {
-  const items = await adminApi<Scholarship[]>('/moderation');
+  await requireAdministrator();
+  const items = await adminApi<StaffScholarship[]>('/moderation');
   return (
     <>
       <h1>Moderation queue</h1>

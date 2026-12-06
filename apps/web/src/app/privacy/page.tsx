@@ -72,12 +72,12 @@ export default function Privacy() {
       <section>
         <h2>Staff and operational data</h2>
         <p>
-          Staff accounts store an email address, password hash, role and login
-          timestamps. Server request logs support reliability and security,
-          including request method, route, status and a random request
-          identifier. We avoid logging passwords, cookies, source text and
-          secret keys. Our hosting providers may maintain their own operational
-          logs.
+          Staff accounts store a name, email address, password hash, role,
+          access status and login timestamps. Server request logs support
+          reliability and security, including request method, route, status and
+          a random request identifier. We avoid logging passwords, cookies,
+          source text and secret keys. Our hosting providers may maintain their
+          own operational logs.
         </p>
       </section>
       <section>
@@ -96,13 +96,14 @@ export default function Privacy() {
       <section>
         <h2>Retention and security</h2>
         <p>
-          Staff and publishing records are retained while needed to operate the
-          service. Anonymous activity records remain until removed by site
-          administration; an automatic deletion schedule is not currently
-          configured. We use access controls and encrypted connections where
-          configured, but no online service can promise absolute security.
-          Browser-local information can be removed through your browser
-          settings.
+          Inquiry names, email addresses, messages and resolution status are
+          stored for administrator support review. Staff and publishing records
+          are retained while needed to operate the service. Anonymous activity
+          records remain until removed by site administration; an automatic
+          deletion schedule is not currently configured. We use access controls
+          and encrypted connections where configured, but no online service can
+          promise absolute security. Browser-local information can be removed
+          through your browser settings.
         </p>
       </section>
       <section>

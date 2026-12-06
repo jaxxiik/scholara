@@ -1,6 +1,9 @@
 import Link from 'next/link';
-import { adminApi } from '@/lib/admin';
+import { redirect } from 'next/navigation';
+import { adminApi, requireSession } from '@/lib/admin';
 export default async function Dashboard() {
+  if ((await requireSession()).role === 'EDITOR')
+    redirect('/admin/scholarships');
   const data = await adminApi<{
     statuses: { status: string; _count: number }[];
   }>('/analytics');
@@ -26,8 +29,8 @@ export default async function Dashboard() {
         </Link>
       </p>
       <div className="notice">
-        Phase 1: manual publishing is ready. AI ingestion and student accounts
-        arrive in later phases.
+        Editors submit drafts for administrator verification. Review source
+        links and costs before publishing.
       </div>
     </div>
   );

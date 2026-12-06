@@ -39,8 +39,12 @@ const initialValues: Partial<ScholarshipInput> = {
   openToAfricanStudents: false,
   isSample: false,
 };
-type Props = { initial?: Scholarship; draft?: Partial<ScholarshipInput> };
-export function Editor({ initial, draft }: Props) {
+type Props = {
+  initial?: Scholarship;
+  draft?: Partial<ScholarshipInput>;
+  role?: 'ADMIN' | 'EDITOR';
+};
+export function Editor({ initial, draft, role = 'ADMIN' }: Props) {
   const defaults = {
     ...initialValues,
     ...(draft
@@ -522,25 +526,63 @@ export function Editor({ initial, draft }: Props) {
             'AI confidence (0–1; blank for manual)',
             'number',
           )}
-          {select('status', 'Current / target status', [
-            'DRAFT',
-            'PENDING_REVIEW',
-            'PUBLISHED',
-            'ARCHIVED',
-          ])}
+          {role === 'ADMIN' &&
+            select('status', 'Current / target status', [
+              'DRAFT',
+              'PENDING_REVIEW',
+              'PUBLISHED',
+              'ARCHIVED',
+            ])}
         </div>
         <p className="muted">
           Link verification and publish timestamps are managed by the server. AI
           drafts require review before publishing.
         </p>
       </fieldset>
+      {role === 'EDITOR' && (
+        <p className="notice">
+          Your submissions stay private until an administrator approves them.
+          Submitted drafts are marked Pending Admin Verification.
+        </p>
+      )}
+      {role === 'ADMIN' && initial && (
+        <button
+          type="button"
+          className="secondary"
+          disabled={busy}
+          onClick={async () => {
+            setBusy(true);
+            try {
+              const r = await fetch(
+                '/api/v1/admin/scholarships/' + initial.id + '/verify',
+                { method: 'POST' },
+              );
+              const d = await r.json();
+              setMessage(
+                r.ok
+                  ? d.verified
+                    ? 'Official link verified successfully.'
+                    : 'The official link check failed.'
+                  : (d.error?.message ?? 'Unable to verify link'),
+              );
+              router.refresh();
+            } catch {
+              setMessage('Unable to verify link. Please try again.');
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          Verify official link
+        </button>
+      )}
       {message && (
         <p className="notice" role="status">
           {message}
         </p>
       )}
       <div className="editor-bar">
-        {initial && (
+        {initial && role === 'ADMIN' && (
           <button
             type="button"
             className="danger"
@@ -578,27 +620,40 @@ export function Editor({ initial, draft }: Props) {
         >
           Save draft
         </button>
-        <button
-          className="secondary"
-          type="button"
-          disabled={busy || uploading}
-          onClick={() =>
-            void save(
-              String(
-                new FormData(formRef.current!).get('status'),
-              ) as ScholarshipInput['status'],
-            )
-          }
-        >
-          Save selected status
-        </button>
-        <button
-          type="button"
-          disabled={busy || uploading}
-          onClick={() => void save('PUBLISHED')}
-        >
-          {busy ? 'Saving…' : 'Publish →'}
-        </button>
+        {role === 'ADMIN' ? (
+          <>
+            {' '}
+            <button
+              className="secondary"
+              type="button"
+              disabled={busy || uploading}
+              onClick={() =>
+                void save(
+                  String(
+                    new FormData(formRef.current!).get('status'),
+                  ) as ScholarshipInput['status'],
+                )
+              }
+            >
+              Save selected status
+            </button>
+            <button
+              type="button"
+              disabled={busy || uploading}
+              onClick={() => void save('PUBLISHED')}
+            >
+              {busy ? 'Saving…' : 'Publish →'}
+            </button>
+          </>
+        ) : (
+          <button
+            type="button"
+            disabled={busy || uploading}
+            onClick={() => void save('PENDING_REVIEW')}
+          >
+            {busy ? 'Submitting…' : 'Submit for Admin Verification'}
+          </button>
+        )}
       </div>
     </form>
   );

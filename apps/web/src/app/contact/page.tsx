@@ -1,3 +1,4 @@
+import { ContactForm } from '@/components/contact-form';
 import { InfoPage } from '@/components/info-page';
 export const metadata = {
   title: 'Contact Scholara',
@@ -29,6 +30,9 @@ export default function Contact() {
         >
           +90 507 814 5939 ↗
         </a>
+      </section>
+      <section>
+        <ContactForm />
       </section>
       <section>
         <h2>Preparing an application?</h2>

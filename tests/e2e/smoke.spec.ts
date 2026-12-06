@@ -46,7 +46,7 @@ test('login displays a safe error for invalid credentials', async ({
   await page.getByLabel('Password', { exact: true }).fill('wrong-password');
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.locator('form').getByRole('alert')).toContainText(
-    'Unable to sign in',
+    'Invalid email or password. Please check your credentials and try again.',
   );
 });
 // Run with a seeded database + explicit test admin. No default production credentials exist.

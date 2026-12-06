@@ -2,8 +2,8 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import type { Scholarship } from '@scholara/shared';
-export function Moderation({ items }: { items: Scholarship[] }) {
+import type { StaffScholarship } from '@scholara/shared';
+export function Moderation({ items }: { items: StaffScholarship[] }) {
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [ids, setIds] = useState<string[]>([]);
@@ -57,8 +57,15 @@ export function Moderation({ items }: { items: Scholarship[] }) {
             </span>
           </label>
           <p>{s.summary}</p>
+          <p className="badge">
+            Posted by:{' '}
+            {s.postedByName ??
+              (s.source === 'AI_PIPELINE'
+                ? 'Automated pipeline'
+                : 'Not specified')}
+          </p>
           <div className="row">
-            <Link href={'/admin/scholarships/' + s.id}>
+            <Link prefetch={false} href={'/admin/scholarships/' + s.id}>
               Review all fields →
             </Link>
             <button disabled={busy} onClick={() => void act(s.id + '/approve')}>

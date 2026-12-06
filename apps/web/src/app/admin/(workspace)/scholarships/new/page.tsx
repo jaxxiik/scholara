@@ -1,9 +1,12 @@
+import { requireSession } from '@/lib/admin';
+import { Editor } from '@/components/admin/editor';
 import { MagicEditor } from '@/components/admin/magic-editor';
-export default function NewScholarship() {
+export default async function NewScholarship() {
+  const staff = await requireSession();
   return (
     <>
       <h1>New scholarship</h1>
-      <MagicEditor />
+      {staff.role === 'ADMIN' ? <MagicEditor /> : <Editor role="EDITOR" />}
     </>
   );
 }

@@ -94,7 +94,8 @@ export async function proxy(req: NextRequest) {
         algorithms: ['HS256'],
       },
     );
-    if (payload.kind !== 'admin') throw new Error();
+    if (payload.kind !== 'admin' || !Number.isInteger(payload.version))
+      throw new Error();
     return NextResponse.next();
   } catch {
     return NextResponse.redirect(new URL('/admin/login', req.url));

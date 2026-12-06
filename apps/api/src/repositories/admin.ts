@@ -4,7 +4,16 @@ export const adminRepository = {
   byId: (id: string) =>
     prisma.adminUser.findUnique({
       where: { id },
-      select: { id: true, email: true, role: true, lastLoginAt: true },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        role: true,
+        status: true,
+        sessionVersion: true,
+        mustChangePassword: true,
+        lastLoginAt: true,
+      },
     }),
   login: (id: string) =>
     prisma.adminUser.update({

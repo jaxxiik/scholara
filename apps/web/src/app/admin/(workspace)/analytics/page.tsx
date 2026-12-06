@@ -1,5 +1,6 @@
-import { adminApi } from '@/lib/admin';
+import { adminApi, requireAdministrator } from '@/lib/admin';
 export default async function Analytics() {
+  await requireAdministrator();
   const data = await adminApi<{
     statuses: { status: string; _count: number }[];
     events: { type: string; _count: number }[];
