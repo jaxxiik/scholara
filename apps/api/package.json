@@ -12,7 +12,8 @@
     "db:deploy": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
     "admin:create": "tsx src/cli/admin-create.ts",
-    "storage:verify": "tsx scripts/verify-storage.ts"
+    "storage:verify": "tsx scripts/verify-storage.ts",
+    "accounts:setup": "tsx src/cli/accounts-setup.ts"
   },
   "dependencies": {
     "@prisma/client": "6.19.0",

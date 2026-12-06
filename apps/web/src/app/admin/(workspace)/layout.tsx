@@ -45,7 +45,9 @@ export default async function Workspace({
           <br />
           <span className="badge">{admin.role}</span>
         </p>
-        <Logout />
+        <Logout
+          loginPath={admin.role === 'EDITOR' ? '/staff/login' : '/admin/login'}
+        />
       </aside>
       <main>{children}</main>
     </div>

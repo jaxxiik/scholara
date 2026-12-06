@@ -46,7 +46,7 @@ export const publishingRepository = {
     ]);
     return {
       scholarships,
-      robots: { disallow: ['/admin', '/api/'] },
+      robots: { disallow: ['/admin', '/staff', '/api/'] },
       countries: [...new Set(active.map((s) => s.hostCountry))],
       degrees: [...new Set(active.flatMap((s) => s.degreeLevels))],
       africa: active.some(

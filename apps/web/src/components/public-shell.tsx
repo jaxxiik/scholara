@@ -3,19 +3,13 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import { CookiePreferences } from './cookie-preferences';
 import { PublicExperience } from './public-experience';
-function SocialIcon({
-  name,
-}: {
-  name: 'Facebook' | 'Instagram' | 'X' | 'WhatsApp';
-}) {
+function SocialIcon({ name }: { name: 'Facebook' | 'Instagram' | 'X' }) {
   const paths = {
     Facebook:
       'M14 8h3V4h-3c-4 0-5 2-5 5v2H6v4h3v7h4v-7h3l1-4h-4V9c0-1 0-1 1-1Z',
     Instagram:
       'M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4Zm5 5a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm5-2h1v1h-1Z',
     X: 'M4 3h5l4 6 5-6h3l-7 9 7 9h-5l-5-7-5 7H3l7-9L4 3Z',
-    WhatsApp:
-      'M12 3a9 9 0 0 0-8 13l-1 5 5-1a9 9 0 1 0 4-17Zm-4 5c1-1 2 1 2 2l-1 1c1 2 2 3 4 3l1-1c1 0 3 1 2 2-1 3-7 0-8-3-1-2-1-3 0-4Z',
   };
   return (
     <svg
@@ -69,7 +63,6 @@ export function PublicHeader() {
                 ['/how-we-verify', 'How We Verify'],
                 ['/about', 'About'],
                 ['/contact', 'Contact'],
-                ['/admin', 'Staff Portal'],
               ].map(([url, label]) => (
                 <Link key={url} href={url}>
                   {label}
@@ -77,9 +70,6 @@ export function PublicHeader() {
               ))}
             </nav>
           </details>
-          <Link prefetch={false} className="staff-link" href="/admin">
-            Staff Portal <span aria-hidden="true">↗</span>
-          </Link>
         </div>
       </header>
     </>
@@ -100,25 +90,15 @@ export function PublicFooter() {
               the facts—and the real costs—in view.
             </p>
             <div className="social-links">
-              {(['Facebook', 'Instagram', 'X', 'WhatsApp'] as const).map(
-                (name) => (
-                  <a
-                    key={name}
-                    aria-label={
-                      name +
-                      (name === 'WhatsApp' ? ' support' : ' (link coming soon)')
-                    }
-                    href={
-                      name === 'WhatsApp' ? 'https://wa.me/905078145939' : '#'
-                    }
-                    {...(name === 'WhatsApp'
-                      ? { target: '_blank', rel: 'noopener noreferrer' }
-                      : {})}
-                  >
-                    <SocialIcon name={name} />
-                  </a>
-                ),
-              )}
+              {(['Facebook', 'Instagram', 'X'] as const).map((name) => (
+                <a
+                  key={name}
+                  aria-label={name + ' (link coming soon)'}
+                  href="#"
+                >
+                  <SocialIcon name={name} />
+                </a>
+              ))}
             </div>
           </div>
           <nav aria-label="Explore">
@@ -138,19 +118,13 @@ export function PublicFooter() {
             <a href="/privacy#cookie-preferences" data-cookie-preferences>
               Cookie Preferences
             </a>
-            <Link href="/admin">Staff Portal</Link>
           </nav>
           <div>
             <h2>A little guidance?</h2>
             <p>Get in touch with the Scholara team.</p>
-            <a
-              className="whatsapp-link"
-              href="https://wa.me/905078145939"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              +90 507 814 5939 ↗
-            </a>
+            <Link className="whatsapp-link" href="/contact">
+              Contact support ↗
+            </Link>
             <p className="footer-trust">
               <span aria-hidden="true">✓</span> Official sources. Transparent
               costs. Always check the provider’s current requirements.

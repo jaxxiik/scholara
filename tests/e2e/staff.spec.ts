@@ -1,6 +1,8 @@
 import { test, expect, type Page } from '@playwright/test';
 async function login(page: Page, email: string, password: string) {
-  await page.goto('/admin/login');
+  await page.goto(
+    email === process.env.E2E_ADMIN_EMAIL ? '/admin/login' : '/staff/login',
+  );
   await page.getByLabel('Email', { exact: true }).fill(email);
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
@@ -88,7 +90,7 @@ test('Admin creates an Editor, requires a private password, approves a submissio
     await editor
       .getByRole('button', { name: 'Change password and sign in again' })
       .click();
-    await expect(editor).toHaveURL(/\/admin\/login\?passwordChanged=true/);
+    await expect(editor).toHaveURL(/\/staff\/login\?passwordChanged=true/);
     await login(editor, email, password);
     await expect(editor).toHaveURL(/\/admin\/scholarships$/);
     const nav = editor.getByRole('navigation', { name: 'Administration' });

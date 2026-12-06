@@ -109,8 +109,9 @@ test('information pages, FAQ accordion and WhatsApp links work', async ({
       { exact: false },
     ),
   ).toBeVisible();
+  await page.goto('/contact');
   await expect(
-    page.locator('footer').getByRole('link', { name: '+90 507 814 5939 ↗' }),
+    page.getByRole('link', { name: '+90 507 814 5939 ↗', exact: true }),
   ).toHaveAttribute('href', 'https://wa.me/905078145939');
 });
 test('mobile navigation, directory and reduced-motion experience stay usable', async ({
@@ -128,7 +129,7 @@ test('mobile navigation, directory and reduced-motion experience stay usable', a
     page
       .getByRole('navigation', { name: 'Mobile navigation' })
       .getByRole('link', { name: 'Staff Portal' }),
-  ).toBeVisible();
+  ).toHaveCount(0);
   await page.locator('.mobile-menu > summary').click();
   expect(
     await page.evaluate(
@@ -148,4 +149,26 @@ test('mobile navigation, directory and reduced-motion experience stay usable', a
       .first()
       .evaluate((el) => getComputedStyle(el).opacity),
   ).toBe('1');
+});
+
+test('homepage contains no staff login links or telephone details', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(
+    page.locator(
+      'a[href^="/admin"],a[href^="/staff"],a[href^="tel:"],a[href*="wa.me"]',
+    ),
+  ).toHaveCount(0);
+  await expect(page.locator('body')).not.toContainText('507 814');
+  await expect(page.locator('body')).not.toContainText('Staff Portal');
+  await page.goto('/staff/login');
+  await expect(
+    page.getByRole('heading', { name: 'Staff sign in', exact: true }),
+  ).toBeVisible();
+  await expect(page.getByLabel('Password', { exact: true })).toBeVisible();
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+    'content',
+    /noindex/,
+  );
 });

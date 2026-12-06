@@ -3,7 +3,7 @@ import type { SitemapData } from '@scholara/shared';
 import { publicApi } from '@/lib/api';
 export const dynamic = 'force-dynamic';
 export default async function robots(): Promise<MetadataRoute.Robots> {
-  let disallow = ['/admin', '/api/'];
+  let disallow = ['/admin', '/staff', '/api/'];
   try {
     disallow = (await publicApi<SitemapData>('/sitemap-data')).robots.disallow;
   } catch {

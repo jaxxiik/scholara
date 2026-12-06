@@ -686,3 +686,52 @@ export const assistantResponseSchema = z
   })
   .strict();
 export type AssistantResponse = z.infer<typeof assistantResponseSchema>;
+
+// Explicit server CLI provisioning only; these values never participate in login.
+const setupPassword = z.string().min(12).max(256);
+const optionalSetup = <T extends z.ZodTypeAny>(schema: T) =>
+  z.preprocess((v) => (v === '' ? undefined : v), schema.optional());
+export const accountSetupSchema = z
+  .object({
+    ADMIN_EMAIL: z
+      .string()
+      .trim()
+      .email()
+      .transform((v) => v.toLowerCase()),
+    ADMIN_PASSWORD: setupPassword,
+    ADMIN_NAME: optionalSetup(z.string().trim().min(2).max(120)).default(
+      'Administrator',
+    ),
+    DEMO_STAFF_EMAIL: optionalSetup(
+      z
+        .string()
+        .trim()
+        .email()
+        .transform((v) => v.toLowerCase()),
+    ),
+    DEMO_STAFF_PASSWORD: optionalSetup(setupPassword),
+    DEMO_STAFF_NAME: optionalSetup(z.string().trim().min(2).max(120)).default(
+      'Demo Editor',
+    ),
+  })
+  .superRefine((v, ctx) => {
+    if (!!v.DEMO_STAFF_EMAIL !== !!v.DEMO_STAFF_PASSWORD)
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Provide both demo staff email and password',
+        path: ['DEMO_STAFF_EMAIL'],
+      });
+    if (v.DEMO_STAFF_EMAIL === v.ADMIN_EMAIL)
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Use separate Admin and Editor email addresses',
+        path: ['DEMO_STAFF_EMAIL'],
+      });
+    if (v.DEMO_STAFF_PASSWORD === v.ADMIN_PASSWORD)
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Use different Admin and Editor passwords',
+        path: ['DEMO_STAFF_PASSWORD'],
+      });
+  });
+export type AccountSetup = z.infer<typeof accountSetupSchema>;

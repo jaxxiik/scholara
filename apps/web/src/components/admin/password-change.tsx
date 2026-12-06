@@ -1,7 +1,11 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-export function PasswordChange() {
+export function PasswordChange({
+  loginPath = '/admin/login',
+}: {
+  loginPath?: '/admin/login' | '/staff/login';
+}) {
   const [busy, setBusy] = useState(false),
     [error, setError] = useState('');
   const router = useRouter();
@@ -25,7 +29,7 @@ export function PasswordChange() {
             );
             return;
           }
-          router.replace('/admin/login?passwordChanged=true');
+          router.replace(loginPath + '?passwordChanged=true');
           router.refresh();
         } catch {
           setError('Service unavailable. Please try again.');
