@@ -60,7 +60,7 @@ Run `pnpm db:generate` and **`pnpm db:deploy`**, then restart both apps. Migrati
 
 The staff editor now offers Open Worldwide, Entire Continent(s), Specific Countries, and an explicit Not specified / existing rules option for legacy data. Worldwide normalizes to GLOBAL and cannot have country exclusions. Continent scopes match each member nationality. Specific Countries stays limited to the selected countries even when some are African; the broad legacy African flag cannot widen an explicit country scope. Explicit exclusions always win. The API and URL filters accept `eligibilityScope=WORLDWIDE|CONTINENTS|COUNTRIES`, combinable with nationality, region and the existing search filters. Counts use the same predicates.
 
-Per the requested scope clarification, this update does not add a public AI assistant or a new staff-account system. Existing ADMIN/EDITOR authorization, moderation and AI publishing tools are preserved. The public shell now has small client components for consent, preview dismissal and progressive enhancement in addition to the checklist; public data/results remain server rendered.
+The editorial redesign preceded the separately approved staff-access and public-assistant updates documented below. Existing moderation and AI publishing tools are preserved. The public shell now has small client components for consent, preview dismissal and progressive enhancement in addition to the checklist; public data/results remain server rendered.
 
 ## Phase 3: AI-assisted publishing and ingestion
 
@@ -181,7 +181,7 @@ Discovery inputs (validated in shared Zod):
 
 `GET /sitemap-data` returns `{ scholarships, countries, degrees, africa, robots }`. Detail records include slug/updatedAt; countries and degrees enumerate active non-sample collections. `/meta/filters` accepts the same discovery inputs and ignores pagination/sort for counts. API and web detail return 404 for missing/unpublished items, 200 during the closed grace period and 410 beyond it.
 
-All browser mutations require an allowed Origin, including login/logout. CLI/API clients must set `Origin: <WEB_URL>` for admin writes. Job calls use only X-Cron-Secret and do not use cookies. Editors may publish; settings, moderation and permanent deletion require ADMIN. JWTs expire after 30 minutes; logout clears the current cookie, no server-side token revocation store exists yet. Account deletion immediately blocks sessions.
+All browser mutations require an allowed Origin, including login/logout. CLI/API clients must set `Origin: <WEB_URL>` for admin writes. Job calls use only X-Cron-Secret and do not use cookies. Editors may save and submit only their own unpublished drafts; publishing, settings, moderation and permanent deletion require ADMIN. JWTs expire after 30 minutes; logout clears the current cookie. Staff status and sessionVersion are checked on every authenticated API request; suspension, revocation and password changes invalidate previous tokens.
 
 ## Supabase transaction pooler compatibility
 
@@ -251,4 +251,16 @@ Editors can post new scholarships, save their own drafts and submit them as **Pe
 
 `/admin/faqs` manages ordered draft/published FAQ entries; `/admin/inquiries` reads and resolves messages submitted through Contact. Messages are stored privately, not emailed. Public submission has Origin checks and a dedicated rate limit. Login shows explicit credential/network/rate-limit feedback, a loading indicator and password visibility control.
 
-The public AI assistant is awaiting the user's approval after this step. Student accounts, emails and the original Phase 4 features remain separate future work.
+The public AI assistant was approved after this step and is documented below. Student accounts, emails and the original Phase 4 features remain separate future work.
+
+## Ask Scholara AI — Step 4
+
+The public pages now have a Deep Forest Green / Lime launcher and a small chat drawer loaded only when opened. Try **How do you verify listings?**, **Show scholarships open worldwide**, or **What costs are covered?** You can also ask for combinations such as “Master’s scholarships worldwide without IELTS for Nigerian students” or name a scholarship to check its costs. The drawer shows interpreted filters, recorded information and links to the source listing/FAQ. It does not determine admission eligibility or invent unknown costs.
+
+The existing API-only `GEMINI_API_KEY` enables natural-language interpretation; `GROQ_API_KEY` is the fallback, with `LLM_PROVIDER=groq` selecting Groq directly. Existing GEMINI_MODEL/GROQ_MODEL configuration applies. Restart the API after changing keys. No new environment variables, dependencies or database migration are needed for the assistant. Apply any earlier pending migrations normally with `pnpm db:deploy`; no reseed or reset.
+
+The model returns validated search intent/criteria only. Displayed answers are assembled from up to three active, published, non-sample scholarships or relevant published FAQ entries. Worldwide, nationality, region, degree, funding, English and deadline filters reuse the directory logic (IELTS waived includes accepted alternatives). No arbitrary model-generated answer text or URLs are rendered. Preview-only databases correctly return no real scholarship matches. A clearly labelled **Basic mode** handles the exact three starter questions when providers are unavailable; other questions link to manual search rather than dropping their constraints.
+
+`POST /api/v1/assistant` takes `{ "message": "...", "previousQuestions": [] }`; question length is 800 characters, with at most three previous questions. Trusted Origin and rate limits apply (8 requests per 15 minutes per client, two concurrent assistant requests, 60 interpretation attempts/hour per API process). In-memory limits reset on restart and are per-instance. Requests have bounded provider timeouts. The client sends no cookies, and the endpoint sets no cookies. Chat stays in page memory and is cleared when closed, cleared manually or refreshed. It is not saved to localStorage or the database. Gemini/Groq process questions when used; the drawer and Privacy Policy disclose this. Private inquiries, staff records and unpublished scholarships are never context.
+
+The structured transport follows the provider contracts: [Gemini structured output](https://ai.google.dev/gemini-api/docs/structured-output), [Groq structured output](https://console.groq.com/docs/structured-outputs). See VERIFICATION.md for local test evidence and the live-provider verification limit. Original Phase 4 student accounts, bookmarks and emails remain future work.
