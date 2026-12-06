@@ -19,6 +19,14 @@ export function buildSearchWhere(
     );
   } else if (f.status)
     clauses.push(Prisma.sql`s."status"=${f.status}::"ScholarshipStatus"`);
+  if (f.eligibilityScope === 'WORLDWIDE')
+    clauses.push(
+      Prisma.sql`(s."eligibleRegions" @> ARRAY['GLOBAL']::"Region"[] AND cardinality(s."excludedCountries")=0)`,
+    );
+  else if (f.eligibilityScope)
+    clauses.push(
+      Prisma.sql`s."eligibilityScope"=${f.eligibilityScope}::"EligibilityScope"`,
+    );
   if (f.hostCountry.length)
     clauses.push(
       Prisma.sql`s."hostCountry" IN (${Prisma.join(f.hostCountry)})`,
@@ -41,18 +49,24 @@ export function buildSearchWhere(
   }
   if (f.openToAfricanStudents !== undefined)
     clauses.push(
-      Prisma.sql`s."openToAfricanStudents"=${f.openToAfricanStudents}`,
+      f.openToAfricanStudents
+        ? Prisma.sql`(s."openToAfricanStudents" OR s."eligibleRegions" @> ARRAY['GLOBAL']::"Region"[] OR s."eligibleRegions" @> ARRAY['AFRICA']::"Region"[])`
+        : Prisma.sql`(s."openToAfricanStudents"=${f.openToAfricanStudents} AND NOT s."eligibleRegions" && ARRAY['GLOBAL','AFRICA']::"Region"[])`,
     );
   const region = f.eligibleRegion ?? f.region;
   const country = f.eligibleCountry ?? f.nationality;
-  if (region)
+  if (region) {
+    const memberCountries = [...countryRegionMap]
+      .filter(([, r]) => r === region)
+      .map(([code]) => code);
     clauses.push(
-      Prisma.sql`(s."eligibleRegions" @> ARRAY[${region}]::"Region"[] OR s."eligibleRegions" @> ARRAY['GLOBAL']::"Region"[] OR (${region}='AFRICA' AND s."openToAfricanStudents"))`,
+      Prisma.sql`(s."eligibleRegions" @> ARRAY[${region}]::"Region"[] OR s."eligibleRegions" @> ARRAY['GLOBAL']::"Region"[] OR (${region}='AFRICA' AND s."openToAfricanStudents") ${memberCountries.length ? Prisma.sql`OR s."eligibleCountries" && ARRAY[${Prisma.join(memberCountries)}]::text[]` : Prisma.empty})`,
     );
+  }
   if (country) {
     const region = countryRegionMap.get(country);
     clauses.push(
-      Prisma.sql`NOT (s."excludedCountries" @> ARRAY[${country}]::text[]) AND (s."eligibleCountries" @> ARRAY[${country}]::text[] OR s."eligibleRegions" @> ARRAY['GLOBAL']::"Region"[] ${region ? Prisma.sql`OR s."eligibleRegions" @> ARRAY[${region}]::"Region"[]` : Prisma.empty} ${region === 'AFRICA' ? Prisma.sql`OR s."openToAfricanStudents"` : Prisma.empty})`,
+      Prisma.sql`NOT (s."excludedCountries" @> ARRAY[${country}]::text[]) AND (s."eligibleCountries" @> ARRAY[${country}]::text[] OR s."eligibleRegions" @> ARRAY['GLOBAL']::"Region"[] ${region ? Prisma.sql`OR s."eligibleRegions" @> ARRAY[${region}]::"Region"[]` : Prisma.empty} ${region === 'AFRICA' ? Prisma.sql`OR (s."eligibilityScope"='UNSPECIFIED'::"EligibilityScope" AND s."openToAfricanStudents")` : Prisma.empty})`,
     );
   }
   if (f.deadlineWindow === 'rolling')

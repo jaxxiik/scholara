@@ -149,5 +149,112 @@ describe.runIf(!!process.env.TEST_DATABASE_URL)(
         }),
       ).toBe(5);
     });
+
+    it('matches all tested nationalities for unrestricted global listings, while region and exclusions still work', async () => {
+      const original = await prisma.scholarship.findUniqueOrThrow({
+        where: { slug: prefix + '-1' },
+      });
+      const { id, createdAt, updatedAt, ...data } = original;
+      void id;
+      void createdAt;
+      void updatedAt;
+      const world = await prisma.scholarship.create({
+        data: {
+          ...data,
+          slug: prefix + '-world',
+          title: 'worldwideonlytoken Preview Award',
+          dedupeKey: prefix + '-world',
+          eligibleRegions: ['GLOBAL'],
+          eligibleCountries: [],
+          excludedCountries: [],
+          eligibilityScope: 'WORLDWIDE',
+          openToAfricanStudents: false,
+          coveredItems: [],
+          outOfPocketItems: [],
+          requiredDocuments: [],
+        },
+      });
+      try {
+        for (const eligibleCountry of [
+          'NG',
+          'GH',
+          'CA',
+          'JP',
+          'DE',
+          'BR',
+          'AU',
+        ])
+          expect(
+            (
+              await scholarshipRepository.list(
+                filterSchema.parse({
+                  q: 'worldwideonlytoken',
+                  eligibleCountry,
+                  eligibilityScope: 'WORLDWIDE',
+                }),
+              )
+            ).total,
+          ).toBe(1);
+        expect(
+          (
+            await scholarshipRepository.list(
+              filterSchema.parse({
+                q: 'worldwideonlytoken',
+                openToAfricanStudents: true,
+              }),
+            )
+          ).total,
+        ).toBe(1);
+        expect(
+          (
+            await scholarshipRepository.list(
+              filterSchema.parse({ q: token, eligibleCountry: 'NG' }),
+            )
+          ).items.some((v) => v.slug === prefix + '-1'),
+        ).toBe(false);
+        expect(
+          (
+            await scholarshipRepository.list(
+              filterSchema.parse({
+                q: token,
+                eligibleCountry: 'GH',
+                eligibleRegion: 'AFRICA',
+              }),
+            )
+          ).items.some((v) => v.slug === prefix + '-0'),
+        ).toBe(true);
+        await prisma.scholarship.update({
+          where: { id: world.id },
+          data: {
+            eligibilityScope: 'COUNTRIES',
+            eligibleRegions: [],
+            eligibleCountries: ['NG'],
+            openToAfricanStudents: true,
+          },
+        });
+        expect(
+          (
+            await scholarshipRepository.list(
+              filterSchema.parse({
+                q: 'worldwideonlytoken',
+                eligibleCountry: 'NG',
+              }),
+            )
+          ).total,
+        ).toBe(1);
+        expect(
+          (
+            await scholarshipRepository.list(
+              filterSchema.parse({
+                q: 'worldwideonlytoken',
+                eligibleCountry: 'GH',
+              }),
+            )
+          ).total,
+        ).toBe(0);
+      } finally {
+        await prisma.scholarship.delete({ where: { id: world.id } });
+      }
+    });
   },
 );

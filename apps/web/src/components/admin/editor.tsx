@@ -5,6 +5,8 @@ import { CountryPicker } from './country-picker';
 import { CostFields, DocumentFields } from './structured-fields';
 import {
   scholarshipInputSchema,
+  inferEligibilityScope,
+  type EligibilityScope,
   type Scholarship,
   type ScholarshipInput,
 } from '@scholara/shared';
@@ -62,6 +64,19 @@ export function Editor({ initial, draft }: Props) {
   const [hostCountry, setHostCountry] = useState(start.hostCountry ?? '');
   const [eligibleCountries, setEligibleCountries] = useState(
     start.eligibleCountries ?? [],
+  );
+  const [scope, setScope] = useState<EligibilityScope>(
+    start.eligibilityScope && start.eligibilityScope !== 'UNSPECIFIED'
+      ? start.eligibilityScope
+      : inferEligibilityScope({
+          eligibleRegions: start.eligibleRegions ?? [],
+          eligibleCountries: start.eligibleCountries ?? [],
+          excludedCountries: start.excludedCountries ?? [],
+          openToAfricanStudents: start.openToAfricanStudents,
+        }),
+  );
+  const [selectedRegions, setSelectedRegions] = useState<string[]>(
+    start.eligibleRegions ?? [],
   );
   const [excludedCountries, setExcludedCountries] = useState(
     start.excludedCountries ?? [],
@@ -182,7 +197,19 @@ export function Editor({ initial, draft }: Props) {
           .map((v) => v.trim())
           .filter(Boolean);
       raw.hostCountry = hostCountry;
-      raw.eligibleCountries = eligibleCountries;
+      raw.eligibilityScope = scope;
+      raw.eligibleRegions =
+        scope === 'WORLDWIDE'
+          ? ['GLOBAL']
+          : scope === 'COUNTRIES'
+            ? []
+            : selectedRegions.filter(
+                (r) => scope === 'UNSPECIFIED' || r !== 'GLOBAL',
+              );
+      raw.eligibleCountries =
+        scope === 'WORLDWIDE' || scope === 'CONTINENTS'
+          ? []
+          : eligibleCountries;
       raw.excludedCountries = excludedCountries;
       raw.coveredItems = coveredItems;
       raw.outOfPocketItems = outOfPocketItems;
@@ -345,16 +372,70 @@ export function Editor({ initial, draft }: Props) {
             'number',
           )}
         </div>
-        {check('openToAfricanStudents', 'Open to African students')}
+        <label>
+          Eligibility scope
+          <select
+            value={scope}
+            onChange={(e) => setScope(e.target.value as EligibilityScope)}
+          >
+            <option value="UNSPECIFIED">
+              Not specified / existing eligibility rules
+            </option>
+            <option value="WORLDWIDE">
+              Open Worldwide (All Nationalities)
+            </option>
+            <option value="CONTINENTS">Entire Continent(s)</option>
+            <option value="COUNTRIES">Specific Countries</option>
+          </select>
+        </label>
+        {scope === 'WORLDWIDE' && (
+          <p className="notice">
+            All nationalities are eligible. Remove any country exclusions before
+            saving this scope.
+          </p>
+        )}
+        {scope === 'UNSPECIFIED' &&
+          check('openToAfricanStudents', 'Open to African students')}
         <div className="two">
-          {select('eligibleRegions', 'Eligible regions', regions, true)}
-          <CountryPicker
-            label="Eligible countries"
-            value={eligibleCountries}
-            onChange={setEligibleCountries}
-            multiple
-            disabledCodes={excludedCountries}
-          />
+          {(scope === 'CONTINENTS' || scope === 'UNSPECIFIED') && (
+            <fieldset>
+              <legend>Eligible continents</legend>
+              {regions
+                .filter((r) => r !== 'GLOBAL' || scope === 'UNSPECIFIED')
+                .map((region) => (
+                  <label key={region}>
+                    <span>
+                      <input
+                        type="checkbox"
+                        checked={selectedRegions.includes(region)}
+                        onChange={(e) =>
+                          setSelectedRegions((old) =>
+                            e.target.checked
+                              ? [...old, region]
+                              : old.filter((r) => r !== region),
+                          )
+                        }
+                      />
+                      {region === 'GLOBAL'
+                        ? 'Worldwide (legacy)'
+                        : region
+                            .toLowerCase()
+                            .replaceAll('_', ' ')
+                            .replace(/\b\w/g, (c) => c.toUpperCase())}
+                    </span>
+                  </label>
+                ))}
+            </fieldset>
+          )}
+          {(scope === 'COUNTRIES' || scope === 'UNSPECIFIED') && (
+            <CountryPicker
+              label="Eligible countries"
+              value={eligibleCountries}
+              onChange={setEligibleCountries}
+              multiple
+              disabledCodes={excludedCountries}
+            />
+          )}
           <CountryPicker
             label="Excluded countries"
             value={excludedCountries}

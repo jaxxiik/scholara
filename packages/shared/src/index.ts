@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { countryRegionMap, findCountry } from './geography';
 export * from './geography';
+export * from './previews';
 export const degreeLevels = [
   'BACHELOR',
   'MASTER',
@@ -60,6 +61,13 @@ export const documentSchema = z
     notes: z.string().max(2000).optional(),
   })
   .strict();
+export const eligibilityScopes = [
+  'UNSPECIFIED',
+  'WORLDWIDE',
+  'CONTINENTS',
+  'COUNTRIES',
+] as const;
+export type EligibilityScope = (typeof eligibilityScopes)[number];
 export const scholarshipFields = z
   .object({
     title: z.string().trim().min(5).max(250),
@@ -122,6 +130,7 @@ export const scholarshipFields = z
         ]),
       )
       .default([]),
+    eligibilityScope: z.enum(eligibilityScopes).default('UNSPECIFIED'),
     eligibleCountries: z.array(isoCountry).default([]),
     excludedCountries: z.array(isoCountry).default([]),
     deadline: z.string().datetime().nullable().default(null),
@@ -140,8 +149,30 @@ export const scholarshipFields = z
     isSample: z.boolean().default(false),
   })
   .strict();
-export const scholarshipInputSchema = scholarshipFields.superRefine(
-  (v, ctx) => {
+export const scholarshipInputSchema = scholarshipFields
+  .superRefine((v, ctx) => {
+    if (v.eligibilityScope === 'WORLDWIDE' && v.excludedCountries.length)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['excludedCountries'],
+        message:
+          'Worldwide listings cannot exclude nationalities. Choose a restricted eligibility scope.',
+      });
+    if (
+      v.eligibilityScope === 'CONTINENTS' &&
+      (!v.eligibleRegions.length || v.eligibleRegions.includes('GLOBAL'))
+    )
+      ctx.addIssue({
+        code: 'custom',
+        path: ['eligibleRegions'],
+        message: 'Choose one or more continents',
+      });
+    if (v.eligibilityScope === 'COUNTRIES' && !v.eligibleCountries.length)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['eligibleCountries'],
+        message: 'Choose at least one eligible country',
+      });
     if (v.isRolling && v.deadline)
       ctx.addIssue({
         code: 'custom',
@@ -169,8 +200,8 @@ export const scholarshipInputSchema = scholarshipFields.superRefine(
         path: ['excludedCountries'],
         message: 'Eligible and excluded countries overlap',
       });
-  },
-);
+  })
+  .transform((v) => ({ ...v, ...normalizeEligibility(v) }));
 export const loginSchema = z
   .object({
     email: z
@@ -218,6 +249,9 @@ export const filterSchema = z
     status: z.enum(statuses).optional(),
     eligibleCountry: countryFilter.optional(),
     eligibleRegion: regionSchema.optional(),
+    eligibilityScope: z
+      .enum(['WORLDWIDE', 'CONTINENTS', 'COUNTRIES'])
+      .optional(),
     nationality: countryFilter.optional(),
     region: regionSchema.optional(),
     degreeLevel: multi(z.enum(degreeLevels)),
@@ -410,6 +444,7 @@ const factFields = scholarshipFields.omit({
   isSample: true,
   bannerImageUrl: true,
   intakeYear: true,
+  eligibilityScope: true,
 }).shape;
 const nullableFacts = Object.fromEntries(
   Object.entries(factFields).map(([key, field]) => [key, nullableFact(field)]),
@@ -465,3 +500,63 @@ export const ingestionSourceSchema = z
   })
   .strict();
 export type IngestionSourceInput = z.infer<typeof ingestionSourceSchema>;
+
+type EligibilityRules = {
+  eligibilityScope?: EligibilityScope;
+  eligibleRegions: z.infer<typeof scholarshipFields.shape.hostRegion>[];
+  eligibleCountries: string[];
+  excludedCountries: string[];
+  openToAfricanStudents: boolean;
+};
+export function inferEligibilityScope(
+  v: Omit<EligibilityRules, 'eligibilityScope' | 'openToAfricanStudents'> & {
+    openToAfricanStudents?: boolean;
+  },
+): EligibilityScope {
+  if (v.eligibleRegions.includes('GLOBAL'))
+    return v.excludedCountries.length ? 'UNSPECIFIED' : 'WORLDWIDE';
+  if (
+    v.eligibleRegions.length &&
+    !v.eligibleCountries.length &&
+    (!v.openToAfricanStudents || v.eligibleRegions.includes('AFRICA'))
+  )
+    return 'CONTINENTS';
+  if (
+    v.eligibleCountries.length &&
+    !v.eligibleRegions.length &&
+    !v.openToAfricanStudents
+  )
+    return 'COUNTRIES';
+  return 'UNSPECIFIED';
+}
+export function normalizeEligibility(v: EligibilityRules) {
+  const scope =
+    v.eligibilityScope && v.eligibilityScope !== 'UNSPECIFIED'
+      ? v.eligibilityScope
+      : inferEligibilityScope(v);
+  const eligibleRegions =
+    scope === 'WORLDWIDE'
+      ? ['GLOBAL' as const]
+      : scope === 'COUNTRIES'
+        ? []
+        : v.eligibleRegions;
+  const eligibleCountries =
+    scope === 'WORLDWIDE' || scope === 'CONTINENTS' ? [] : v.eligibleCountries;
+  return {
+    eligibilityScope: scope,
+    eligibleRegions,
+    eligibleCountries,
+    openToAfricanStudents:
+      scope === 'WORLDWIDE' || eligibleRegions.includes('AFRICA')
+        ? true
+        : scope === 'UNSPECIFIED'
+          ? v.openToAfricanStudents
+          : eligibleCountries.some((c) => countryRegionMap.get(c) === 'AFRICA'),
+  };
+}
+export function isWorldwide(v: {
+  eligibleRegions: readonly string[];
+  excludedCountries: readonly string[];
+}) {
+  return v.eligibleRegions.includes('GLOBAL') && !v.excludedCountries.length;
+}

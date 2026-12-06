@@ -107,6 +107,7 @@ model Scholarship {
   minWorkExperienceYears Float?
   openToAfricanStudents  Boolean             @default(false)
   eligibleRegions        Region[]
+  eligibilityScope       EligibilityScope @default(UNSPECIFIED)
   eligibleCountries      String[]
   excludedCountries      String[]
   deadline               DateTime?           @db.Date
@@ -139,6 +140,7 @@ model Scholarship {
   @@index([englishRequirement])
   @@index([openToAfricanStudents])
   @@index([degreeLevels], type: Gin)
+  @@index([eligibilityScope])
   @@index([eligibleCountries], type: Gin)
   @@index([eligibleRegions], type: Gin)
   @@index([fieldsOfStudy], type: Gin)
@@ -265,4 +267,11 @@ model JobLock {
   name      String   @id
   token     String
   expiresAt DateTime
+}
+
+enum EligibilityScope {
+ UNSPECIFIED
+ WORLDWIDE
+ CONTINENTS
+ COUNTRIES
 }

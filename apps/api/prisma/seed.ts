@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import { prisma } from '../src/db';
-import { scholarshipInputSchema } from '@scholara/shared';
+import { scholarshipInputSchema, previewAwards } from '@scholara/shared';
 import { dedupeKey } from '../src/utils/dedupe';
 async function main() {
   await prisma.siteSetting.upsert({
@@ -10,9 +10,9 @@ async function main() {
   });
   for (let i = 1; i <= 10; i++) {
     const data = scholarshipInputSchema.parse({
-      title: `Sample University Master's Award ${i} (FAKE DEMO)`,
+      title: previewAwards[i - 1][0],
       slug: `sample-university-masters-award-${i}`,
-      providerName: `Sample University ${i}`,
+      providerName: previewAwards[i - 1][1],
       providerType: 'UNIVERSITY',
       hostCountry: ['DE', 'GB', 'FR', 'ZA', 'CA'][i % 5],
       hostRegion:
@@ -21,18 +21,16 @@ async function main() {
       fieldsOfStudy: ['All fields'],
       fundingType: i % 2 ? 'FULL' : 'PARTIAL',
       summary:
-        'FAKE SAMPLE: Demonstration only. This is not a real scholarship or application opportunity.',
+        'Fictional preview listing for exploring funding, eligibility and application planning. This is not an application opportunity.',
       description:
-        '# Fake sample scholarship\n\nThis fictional award exists only to demonstrate the Scholara editor. Do not apply or make payments. All details are placeholders.',
+        '# Preview scholarship\n\nThis fictional award exists only to demonstrate the Scholara editor. Do not apply or make payments. All details are placeholders.',
       coveredItems: [
         {
           category: 'TUITION',
-          label: 'Sample tuition support — not a real offer',
+          label: 'Tuition support',
         },
       ],
-      outOfPocketItems: [
-        { category: 'VISA', label: 'Sample visa cost — amount unknown' },
-      ],
+      outOfPocketItems: [{ category: 'VISA', label: 'Visa costs' }],
       englishRequirement: i % 2 ? 'WAIVED' : 'ALTERNATIVE_ACCEPTED',
       englishNotes: 'Fictional requirement for demonstration only',
       openToAfricanStudents: true,
@@ -47,7 +45,7 @@ async function main() {
           required: true,
         },
       ],
-      tags: ['fake', 'sample'],
+      tags: ['preview'],
       status: i <= 7 ? 'PUBLISHED' : 'DRAFT',
       isSample: true,
     });

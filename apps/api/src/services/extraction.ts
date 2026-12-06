@@ -1,5 +1,6 @@
 import {
   aiExtractionSchema,
+  inferEligibilityScope,
   utcDay,
   scholarshipInputSchema,
   type AiExtraction,
@@ -127,6 +128,11 @@ export function reviewDraft(
   return {
     ...facts,
     englishRequirement: result.facts.englishRequirement ?? 'NOT_SPECIFIED',
+    eligibilityScope: inferEligibilityScope({
+      eligibleRegions: result.facts.eligibleRegions ?? [],
+      eligibleCountries: result.facts.eligibleCountries ?? [],
+      excludedCountries: result.facts.excludedCountries ?? [],
+    }),
     slug: result.facts.title ? slugify(result.facts.title) : '',
     source: kind,
     sourceUrl,
