@@ -300,3 +300,22 @@ pnpm accounts:setup --reset-admin-password
 That resets only the configured active ADMIN and invalidates its previous sessions. It never resets an existing Editor password, restores suspended/revoked access or changes account roles. Bootstrap passwords can be removed from .env after setup; runtime sign-in uses the stored password hash, not .env. Changing .env alone does not change an existing login password.
 
 Admins manage normal staff from **Team & Staff**: enter a name, email and custom temporary password, then privately share the `/staff/login` link. First sign-in forces password replacement and a fresh sign-in through the staff page. The chosen replacement is never returned to an Admin or copied into .env. Admins can suspend, activate, permanently revoke or issue a new temporary password; resets again force replacement, and suspension/revocation invalidates existing sessions. No new migration or runtime environment variables are required for these portal changes; the six setup fields are used only by the CLI.
+
+## Login troubleshooting and LAN development
+
+Login now has a native POST fallback through `/auth/login` as well as the enhanced client handler. Invalid credentials return an accessible inline alert; passwords are never submitted as URL parameters, and legacy credential query strings are removed from private login URLs. Show/Hide is enabled after hydration. Native form login still works when JavaScript is disabled. Origin checks, API login rate limits and first-party HTTP-only cookies remain enforced.
+
+For another local browser address, explicitly configure **both** sides, then restart `pnpm dev`:
+
+```dotenv
+# apps/web/.env.local (exact extra local origins; development only)
+DEV_ALLOWED_ORIGINS=http://172.20.10.2:3000
+# apps/api/.env (preserve all intended trusted origins)
+CORS_ORIGINS=http://localhost:3000,http://172.20.10.2:3000
+```
+
+The web converts DEV_ALLOWED_ORIGINS to the Next.js hostname allowlist for dev bundles/HMR; the API keeps exact scheme/host/port checks. Production native login accepts only WEB_URL. No wildcard credentialed origins. Use your current LAN address if it changes. See [Next.js allowedDevOrigins](https://nextjs.org/docs/app/api-reference/config/next-config-js/allowedDevOrigins).
+
+Development webpack output now uses `.next-dev`, separated from production `.next`; isolated test builds still honor SCHOLARA_DIST_DIR. This prevents production builds from replacing active dev bundles. Private login pages use a same-origin referrer policy so native form POST retains the verifiable Origin required by CSRF protection. Do not change it to no-referrer without testing native login.
+
+If account setup fails because AdminUser fields are missing, apply the committed migrations with `pnpm db:deploy` before `pnpm accounts:setup --reset-admin-password`. That reset explicitly applies the configured ADMIN_PASSWORD to the existing active ADMIN. It never resets an existing Editor's chosen password. Stored hashes, not runtime .env comparison, remain the only login credential source.
