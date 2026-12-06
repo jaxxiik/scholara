@@ -1,4 +1,5 @@
 'use client';
+import { readConsent, type Consent } from '@/lib/consent';
 import { useEffect, useState } from 'react';
 import type { ScholarshipInput } from '@scholara/shared';
 export function Checklist({
@@ -41,17 +42,39 @@ export function Checklist({
         },
       ).catch(() => undefined);
     };
-    record('VIEW');
+    let allowed = readConsent()?.analytics === true;
+    let viewed = false;
+    const view = () => {
+      if (allowed && !viewed) {
+        record('VIEW');
+        viewed = true;
+      }
+    };
+    view();
+    const consent = (event: Event) => {
+      allowed = (event as CustomEvent<Consent>).detail?.analytics === true;
+      view();
+    };
+    const storage = () => {
+      allowed = readConsent()?.analytics === true;
+      view();
+    };
+    window.addEventListener('scholara:consent', consent);
+    window.addEventListener('storage', storage);
     const clicked = (event: MouseEvent) => {
       const target =
         event.target instanceof Element
           ? event.target.closest('a[data-official-link]')
           : null;
-      if (target?.getAttribute('data-scholarship-slug') === slug)
+      if (allowed && target?.getAttribute('data-scholarship-slug') === slug)
         record('OUTBOUND_CLICK');
     };
     document.addEventListener('click', clicked);
-    return () => document.removeEventListener('click', clicked);
+    return () => {
+      document.removeEventListener('click', clicked);
+      window.removeEventListener('scholara:consent', consent);
+      window.removeEventListener('storage', storage);
+    };
   }, [slug, track]);
   function toggle(key: string) {
     const next = done.includes(key)

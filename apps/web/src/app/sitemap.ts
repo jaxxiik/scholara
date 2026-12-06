@@ -11,7 +11,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: base },
     { url: base + '/scholarships' },
-    { url: base + '/about' },
+    ...['/about', '/how-we-verify', '/contact', '/faq', '/privacy'].map(
+      (path) => ({ url: base + path }),
+    ),
     ...(data.africa ? [{ url: base + '/scholarships/africa' }] : []),
     ...data.countries.map((c) => ({
       url: base + '/scholarships/country/' + countrySlug(c),

@@ -44,6 +44,7 @@ export function parseSearch(
         'openToAfricanStudents',
         'eligibleCountry',
         'eligibleRegion',
+        'eligibilityScope',
         'nationality',
         'region',
       ].includes(key)
@@ -98,6 +99,7 @@ export function searchQuery(f: ScholarshipFilters) {
   if (f.eligibleCountry)
     q.set('eligibleCountry', countrySlug(f.eligibleCountry));
   if (f.eligibleRegion) q.set('eligibleRegion', f.eligibleRegion);
+  if (f.eligibilityScope) q.set('eligibilityScope', f.eligibilityScope);
   if (f.englishRequirement)
     q.set(
       'englishRequirement',

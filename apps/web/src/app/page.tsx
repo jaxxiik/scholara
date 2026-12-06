@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { CoverageShowcase } from '@/components/coverage-showcase';
 import { PublicHeader, PublicFooter } from '@/components/public-shell';
 import { SearchResults } from '@/components/search-results';
 import { parseSearch, removeFilter, type SearchParams } from '@/lib/search';
@@ -47,13 +48,17 @@ export default async function Home({
             <h1>
               Big ambitions.
               <br />
-              Clear opportunities.
+              <em>Clear opportunities.</em>
             </h1>
             <p className="muted">
               Find funding for your next chapter. Understand the requirements,
               see the real costs, and go straight to the source.
             </p>
-            <form action="/" className="hero-search">
+            <form
+              key={query.toString()}
+              action="/#opportunities"
+              className="hero-search"
+            >
               <label htmlFor="hero-search">Find a scholarship</label>
               <div>
                 <input
@@ -64,7 +69,9 @@ export default async function Home({
                   placeholder="University, subject or scholarship"
                   maxLength={200}
                 />
-                <button>Search</button>
+                <button aria-label="Search scholarships">
+                  Find my opportunity <span aria-hidden="true">↗</span>
+                </button>
               </div>
               {[...query]
                 .filter(([key]) => !['q', 'page'].includes(key))
@@ -77,26 +84,73 @@ export default async function Home({
                   />
                 ))}
             </form>
-            <Link
-              prefetch={false}
-              className="button secondary"
-              href={'/?' + african + '#opportunities'}
+            <nav
+              className="quick-filters"
+              aria-label="Quick scholarship filters"
             >
-              Open to African students{' '}
-              {filters.openToAfricanStudents ? '✓' : '→'}
-            </Link>
+              {[
+                {
+                  label: 'Open to African students',
+                  href: '/?' + african,
+                  active: filters.openToAfricanStudents,
+                },
+                {
+                  label: 'Open Worldwide',
+                  href:
+                    '/?' +
+                    (() => {
+                      const p = removeFilter(query, 'eligibilityScope');
+                      if (filters.eligibilityScope !== 'WORLDWIDE')
+                        p.set('eligibilityScope', 'WORLDWIDE');
+                      return p;
+                    })(),
+                  active: filters.eligibilityScope === 'WORLDWIDE',
+                },
+                {
+                  label: 'Fully Funded',
+                  href:
+                    '/?' +
+                    (() => {
+                      const p = removeFilter(query, 'fundingType');
+                      if (!filters.fundingType.includes('FULL'))
+                        p.set('fundingType', 'fully-funded');
+                      return p;
+                    })(),
+                  active: filters.fundingType.includes('FULL'),
+                },
+                {
+                  label: 'No IELTS',
+                  href:
+                    '/?' +
+                    (() => {
+                      const p = removeFilter(query, 'englishRequirement');
+                      if (filters.englishRequirement !== 'WAIVED')
+                        p.set('englishRequirement', 'waived');
+                      return p;
+                    })(),
+                  active: filters.englishRequirement === 'WAIVED',
+                },
+              ].map((pill) => (
+                <Link
+                  key={pill.label}
+                  prefetch={false}
+                  aria-current={pill.active ? 'true' : undefined}
+                  className={pill.active ? 'is-active' : ''}
+                  href={pill.href + '#opportunities'}
+                >
+                  {pill.label}
+                  <span aria-hidden="true">{pill.active ? '✓' : '↗'}</span>
+                </Link>
+              ))}
+            </nav>
+            <p className="hero-footnote">
+              <span aria-hidden="true">✓</span> Direct official links. No
+              clickbait. No guesswork.
+            </p>
           </div>
-          <aside className="hero-card">
-            <p>YOUR FUTURE, IN FOCUS</p>
-            <strong>
-              Less searching.
-              <br />
-              More possibility.
-            </strong>
-            <p>Direct portals · Transparent costs · Clear eligibility</p>
-          </aside>
+          <CoverageShowcase />
         </section>
-        <SearchResults params={params} base="/" />
+        <SearchResults params={params} base="/" heroSearch />
       </main>
       <PublicFooter />
     </>

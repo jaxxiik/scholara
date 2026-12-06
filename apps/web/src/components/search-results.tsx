@@ -18,17 +18,20 @@ import {
   englishOptions,
   type SearchParams,
 } from '@/lib/search';
+import { PreviewNotice } from './preview-notice';
 import { ScholarshipCard } from './scholarship-card';
 export async function SearchResults({
   params,
   base = '/scholarships',
   locked = {},
   requireResults = false,
+  heroSearch = false,
 }: {
   params: SearchParams;
   base?: string;
   locked?: Partial<ScholarshipFilters>;
   requireResults?: boolean;
+  heroSearch?: boolean;
 }) {
   const { filters: f, query, error } = parseSearch(params, locked);
   let data;
@@ -69,6 +72,13 @@ export async function SearchResults({
       label = f.openToAfricanStudents
         ? 'Open to African students'
         : 'African eligibility: no';
+    else if (key === 'eligibilityScope')
+      label =
+        value === 'WORLDWIDE'
+          ? 'Open Worldwide'
+          : value === 'CONTINENTS'
+            ? 'Continents'
+            : 'Specific countries';
     else if (key === 'eligibleRegion') label = value.replaceAll('_', ' ');
     else if (key === 'deadlineWindow')
       label =
@@ -89,7 +99,12 @@ export async function SearchResults({
     return (
       <div className="filter-field">
         <label htmlFor={'search-' + name}>{label}</label>
-        <select id={'search-' + name} name={name} defaultValue={current ?? ''}>
+        <select
+          id={'search-' + name}
+          name={name}
+          defaultValue={current ?? ''}
+          data-auto-sort={name === 'sort' ? 'true' : undefined}
+        >
           <option value="">All options</option>
           {options.map((o) => (
             <option key={o.slug} value={o.slug}>
@@ -144,22 +159,31 @@ export async function SearchResults({
         : ''),
   }));
   return (
-    <section id="opportunities" className="discovery">
-      <form action={base} className="discovery-form">
-        <div className="search-bar">
-          <label htmlFor="scholarship-search">Search scholarships</label>
-          <div>
-            <input
-              type="search"
-              id="scholarship-search"
-              name="q"
-              defaultValue={f.q ?? ''}
-              placeholder="Subject, university, scholarship or field"
-              maxLength={200}
-            />
-            <button>Search ↗</button>
+    <section
+      id="opportunities"
+      className="discovery"
+      aria-label="Scholarship directory"
+    >
+      {data?.items.some((s) => s.isSample) && <PreviewNotice />}
+      <form key={query.toString()} action={base} className="discovery-form">
+        {!heroSearch ? (
+          <div className="search-bar">
+            <label htmlFor="scholarship-search">Search scholarships</label>
+            <div>
+              <input
+                type="search"
+                id="scholarship-search"
+                name="q"
+                defaultValue={f.q ?? ''}
+                placeholder="Subject, university, scholarship or field"
+                maxLength={200}
+              />
+              <button>Search ↗</button>
+            </div>
           </div>
-        </div>
+        ) : (
+          <input type="hidden" name="q" value={f.q ?? ''} />
+        )}
         <div className="search-layout">
           <details open className="filter-drawer">
             <summary>
@@ -167,6 +191,16 @@ export async function SearchResults({
             </summary>
             <div className="filter-panel">
               <h2>Find your fit</h2>
+              {select(
+                'eligibilityScope',
+                'Eligibility scope',
+                [
+                  { slug: 'WORLDWIDE', label: 'Open Worldwide' },
+                  { slug: 'CONTINENTS', label: 'Entire continents' },
+                  { slug: 'COUNTRIES', label: 'Specific countries' },
+                ],
+                f.eligibilityScope,
+              )}
               {select(
                 'eligibleCountry',
                 'Your nationality',
@@ -274,12 +308,16 @@ export async function SearchResults({
               </p>
             )}
             <div className="row results-heading">
-              <h2>
-                {data ? `${data.total} scholarships` : 'Explore scholarships'}
-              </h2>
+              <div>
+                <p className="eyebrow">The opportunity directory</p>
+                <h2>
+                  {data ? `${data.total} scholarships` : 'Explore scholarships'}
+                </h2>
+                {f.q && <p className="result-query">Results for “{f.q}”</p>}
+              </div>
               {select(
                 'sort',
-                'Sort',
+                'Sort by',
                 [
                   { slug: 'relevance', label: 'Most relevant' },
                   { slug: 'newest', label: 'Newest first' },
@@ -287,23 +325,7 @@ export async function SearchResults({
                 ],
                 f.sort,
               )}
-              <button className="secondary">Update sort</button>
             </div>
-            <Link
-              className={
-                'button african-toggle ' +
-                (f.openToAfricanStudents ? '' : 'secondary')
-              }
-              href={base + '?' + toggle + '#opportunities'}
-              aria-label={
-                'Open to African students — ' +
-                (f.openToAfricanStudents
-                  ? 'enabled, turn off'
-                  : 'disabled, turn on')
-              }
-            >
-              Open to African students {f.openToAfricanStudents ? '✓' : '→'}
-            </Link>
             {chips.length > 0 && (
               <nav className="active-filters" aria-label="Active filters">
                 {chips.map(([key, value, label]) => (

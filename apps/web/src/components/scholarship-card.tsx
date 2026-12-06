@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import {
   countryName,
+  isWorldwide,
   countrySlug,
   degreeOptions,
   fundingLabels,
@@ -17,7 +18,7 @@ export function countryFlag(code: string) {
 export function ScholarshipCard({ item: s }: { item: Scholarship }) {
   const days = s.deadline && !s.isRolling ? daysUntil(s.deadline) : null;
   return (
-    <article className="card scholarship-card">
+    <article className="card scholarship-card" data-reveal>
       {s.bannerImageUrl && (
         <Image
           className="card-thumbnail"
@@ -29,11 +30,10 @@ export function ScholarshipCard({ item: s }: { item: Scholarship }) {
           loading="lazy"
         />
       )}
-      {s.isSample && (
-        <p className="badge sample">
-          Sample listing — fictional, not an opportunity
-        </p>
-      )}
+      <div className="card-meta">
+        <span className="eyebrow">SCHOLARSHIP / OPPORTUNITY</span>
+        {s.isSample && <span className="preview-tag">Preview</span>}
+      </div>
       <p className="eyebrow">
         <span aria-hidden="true">{countryFlag(s.hostCountry)} </span>
         <Link
@@ -49,8 +49,11 @@ export function ScholarshipCard({ item: s }: { item: Scholarship }) {
         </Link>
       </h2>
       <p className="provider">{s.providerName}</p>
-      <p className="muted">{s.summary}</p>
-      <div>
+      <p className="muted card-summary">{s.summary}</p>
+      <div className="card-badges">
+        {isWorldwide(s) && (
+          <span className="badge worldwide">🌍 Open Worldwide</span>
+        )}
         {s.degreeLevels.map((d) => (
           <span className="badge" key={d}>
             {degreeOptions.find((v) => v.value === d)?.label ?? d}
@@ -81,7 +84,11 @@ export function ScholarshipCard({ item: s }: { item: Scholarship }) {
           days <= 30 &&
           ` · ${days === 0 ? 'Closing today' : days + ' days left'}`}
       </p>
-      <Link prefetch={false} href={'/scholarships/' + s.slug}>
+      <Link
+        className="card-cta"
+        prefetch={false}
+        href={'/scholarships/' + s.slug}
+      >
         See eligibility & costs ↗
       </Link>
     </article>

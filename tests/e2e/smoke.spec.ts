@@ -1,4 +1,16 @@
 import { expect, test } from '@playwright/test';
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'scholara-consent-v1',
+      JSON.stringify({
+        version: 1,
+        analytics: false,
+        updatedAt: new Date().toISOString(),
+      }),
+    );
+  });
+});
 test('public homepage loads and the admin shell stays protected', async ({
   page,
 }) => {
@@ -73,6 +85,9 @@ test('admin can create, publish, edit, and delete a sample', async ({
     .getByRole('combobox', { name: 'Host country', exact: true })
     .press('Enter');
   await page
+    .getByRole('combobox', { name: 'Eligibility scope', exact: true })
+    .selectOption('COUNTRIES');
+  await page
     .getByRole('combobox', { name: 'Eligible countries', exact: true })
     .fill('Nigeria');
   await page.getByRole('option', { name: 'Nigeria', exact: true }).click();
@@ -129,12 +144,22 @@ test('admin can create, publish, edit, and delete a sample', async ({
   ).toBe(404);
   await page.getByRole('button', { name: 'Publish →', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('Saved');
+  const included = await (
+    await page.request.get('/api/v1/scholarships?eligibleCountry=NG&q=' + runId)
+  ).json();
+  const excluded = await (
+    await page.request.get('/api/v1/scholarships?eligibleCountry=BJ&q=' + runId)
+  ).json();
+  expect(included.items.some((s: { slug: string }) => s.slug === slug)).toBe(
+    true,
+  );
+  expect(excluded.total).toBe(0);
   await page.goto('/scholarships/' + slug);
   await expect(page.getByRole('heading', { level: 1 })).toContainText(
     'Sample E2E Award',
   );
   await expect(
-    page.getByText('Sample listing —', { exact: false }).first(),
+    page.getByText('Preview listing', { exact: true }),
   ).toBeVisible();
   await expect(
     page.getByRole('link', { name: 'Germany', exact: true }).first(),

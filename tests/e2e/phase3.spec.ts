@@ -1,4 +1,16 @@
 import { test, expect, type Page } from '@playwright/test';
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'scholara-consent-v1',
+      JSON.stringify({
+        version: 1,
+        analytics: false,
+        updatedAt: new Date().toISOString(),
+      }),
+    );
+  });
+});
 async function login(page: Page) {
   test.skip(
     !process.env.E2E_ADMIN_EMAIL || !process.env.E2E_ADMIN_PASSWORD,

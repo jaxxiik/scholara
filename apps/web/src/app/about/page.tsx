@@ -1,68 +1,48 @@
-import { PublicHeader, PublicFooter } from '@/components/public-shell';
+import Link from 'next/link';
+import { InfoPage } from '@/components/info-page';
 export const metadata = {
-  title: 'About & how we verify scholarships',
+  title: 'About Scholara',
   description:
-    'Understand Scholara’s official-source checks, financial transparency and verification labels.',
+    'A clearer path to scholarships for African and international students.',
   alternates: { canonical: '/about' },
-  openGraph: {
-    title: 'How Scholara verifies scholarships',
-    description:
-      'Direct official portals, honest unknowns and transparent costs.',
-    url: '/about',
-  },
-  twitter: { card: 'summary', title: 'How Scholara verifies scholarships' },
+  openGraph: { title: 'About Scholara', url: '/about' },
+  twitter: { card: 'summary', title: 'About Scholara' },
 };
 export default function About() {
   return (
-    <>
-      <PublicHeader />
-      <main id="main-content" className="container detail prose">
-        <h1 className="page-title">Opportunity, with the facts in view.</h1>
+    <InfoPage
+      eyebrow="Our point of view"
+      title="Big ambitions deserve clear information."
+      intro="Scholara helps African and international students find opportunities, understand the real costs and apply at the official source."
+    >
+      <section>
+        <h2>Less noise. More possibility.</h2>
         <p>
-          Scholara organizes scholarship information for African and
-          international students. We show the official provider’s application
-          link, eligibility details and known costs so you can make an informed
-          decision.
+          Scholarship information should help you make a decision. We organize
+          funding, eligibility, deadlines and documents into structured listings
+          you can compare.
         </p>
-        <h2>What “verified” means</h2>
+      </section>
+      <section>
+        <h2>Clarity before commitment.</h2>
         <p>
-          A verified official link has a recorded successful link check. The
-          date shows when it was checked. This confirms the link was reachable
-          at that time; it is not an endorsement, guarantee of funding or
-          promise that requirements cannot change. An unverified link is clearly
-          labeled.
+          We separate what a scholarship covers from what you may need to pay.
+          Missing amounts and requirements are marked “Not specified,” so you
+          can confirm them with the provider.
         </p>
-        <h2>Official sources first</h2>
+        <Link href="/how-we-verify">Read how we verify scholarships ↗</Link>
+      </section>
+      <section>
+        <h2>Built for your next chapter.</h2>
         <p>
-          Use the university, government or organization’s official portal to
-          confirm eligibility, deadlines and required documents before applying.
-          Never pay someone who promises a scholarship award.
+          Filter by nationality, destination, qualification and funding. Keep a
+          local document checklist as you prepare, then go directly to the
+          official application portal.
         </p>
-        <h2>Known costs, honest unknowns</h2>
-        <p>
-          We separate covered items from visa fees, flights, application fees,
-          insurance and other out-of-pocket costs. Missing information is “Not
-          specified,” never zero or free.
-        </p>
-        <h2>Sample listings</h2>
-        <p>
-          Any item labeled “Sample listing” is fictional demonstration data. It
-          is not an application opportunity and is excluded from our sitemap and
-          search indexing.
-        </p>
-        <h2>Closed applications</h2>
-        <p>
-          Closed listings remain available for reference for 30 days, clearly
-          marked “Applications closed.” They then return a gone response.
-          Discovery results hide expired applications by default.
-        </p>
-        <h2>Your privacy</h2>
-        <p>
-          Your document checklist stays in this browser. Anonymous view and
-          official-link click counts contain no IP address or user identifier.
-        </p>
-      </main>
-      <PublicFooter />
-    </>
+        <Link className="button" href="/scholarships">
+          Find your opportunity ↗
+        </Link>
+      </section>
+    </InfoPage>
   );
 }

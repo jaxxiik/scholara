@@ -1,4 +1,16 @@
 import { test, expect } from '@playwright/test';
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'scholara-consent-v1',
+      JSON.stringify({
+        version: 1,
+        analytics: false,
+        updatedAt: new Date().toISOString(),
+      }),
+    );
+  });
+});
 test('combines country, degree, funding, English and open deadline filters with shareable URLs', async ({
   page,
 }) => {
@@ -29,10 +41,12 @@ test('combines country, degree, funding, English and open deadline filters with 
     await expect(card).toContainText('Germany');
     await expect(card).toContainText('Fully Funded');
   }
-  const toggle = page.getByRole('link', {
-    name: /^Open to African students —/,
-  });
-  await toggle.click();
+  await page
+    .getByRole('link', {
+      name: 'Remove Open to African students filter',
+      exact: true,
+    })
+    .click();
   await expect(page).toHaveURL(/hostCountry=germany/);
   await expect
     .poll(() => new URL(page.url()).searchParams.has('openToAfricanStudents'))
@@ -74,10 +88,12 @@ test('detail includes safe Markdown, costs, social metadata and JSON-LD', async 
   await expect(
     page.getByRole('heading', { name: 'What you pay out-of-pocket' }),
   ).toBeVisible();
-  await expect(page.locator('.prose h3')).toHaveText('Fake sample scholarship');
+  await expect(page.locator('.prose h3')).toHaveText(
+    'A preview of your next chapter',
+  );
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
     'content',
-    /Sample/,
+    /Northbridge/,
   );
   const data = JSON.parse(
     (await page.locator('script[type="application/ld+json"]').textContent()) ??
@@ -188,15 +204,18 @@ test('mobile filters can be collapsed and reopened with a keyboard', async ({
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/scholarships');
   const summary = page.locator('.filter-drawer > summary');
+  await expect(
+    page.getByRole('combobox', { name: 'Your nationality' }),
+  ).not.toBeVisible();
   await summary.focus();
   await page.keyboard.press('Enter');
   await expect(
     page.getByRole('combobox', { name: 'Your nationality' }),
-  ).not.toBeVisible();
+  ).toBeVisible();
   await page.keyboard.press('Enter');
   await expect(
     page.getByRole('combobox', { name: 'Your nationality' }),
-  ).toBeVisible();
+  ).not.toBeVisible();
 });
 test('multi-valued query filters survive server rendering and reload', async ({
   page,
@@ -236,9 +255,9 @@ test('search uses a working GET form without JavaScript', async ({
   );
   await page
     .getByRole('searchbox', { name: 'Search scholarships', exact: true })
-    .fill('Sample University');
+    .fill('Northbridge');
   await page.getByRole('button', { name: 'Search ↗', exact: true }).click();
-  await expect(page).toHaveURL(/q=Sample\+University/);
+  await expect(page).toHaveURL(/q=Northbridge/);
   await expect(page.locator('.scholarship-card')).not.toHaveCount(0);
   await context.close();
 });

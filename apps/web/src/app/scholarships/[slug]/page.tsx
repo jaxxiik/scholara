@@ -1,3 +1,5 @@
+import { PreviewNotice } from '@/components/preview-notice';
+import { presentScholarship } from '@/lib/presentation';
 import Image from 'next/image';
 import Link from 'next/link';
 import Markdown from 'react-markdown';
@@ -12,6 +14,7 @@ import { Checklist } from '@/components/checklist';
 
 import {
   isOfficialLinkVerified,
+  isWorldwide,
   deadlineState,
   daysUntil,
   countryName,
@@ -40,7 +43,7 @@ export async function generateMetadata({
     const s = await getScholarship(slug);
     const path = '/scholarships/' + slug;
     return {
-      title: s.title,
+      title: s.isSample ? 'Preview: ' + s.title : s.title,
       description: s.summary,
       alternates: { canonical: path },
       openGraph: {
@@ -134,10 +137,10 @@ export default async function Detail({
           </Link>
         </nav>
         {s.isSample && (
-          <p className="notice">
-            Sample listing — This fictional scholarship is for demonstration
-            only. Do not apply or make payments.
-          </p>
+          <>
+            <PreviewNotice />
+            <span className="preview-tag">Preview listing</span>
+          </>
         )}
         {state === 'closed' && (
           <p className="notice closed-banner" role="status">
@@ -242,6 +245,9 @@ export default async function Detail({
         </section>
         <section className="card">
           <h2>Eligibility snapshot</h2>
+          {isWorldwide(s) && (
+            <span className="badge worldwide">🌍 Open Worldwide</span>
+          )}
           <span className="badge">{englishLabels[s.englishRequirement]}</span>
           {s.openToAfricanStudents && (
             <span className="badge verified">Open to African Students</span>
@@ -350,7 +356,7 @@ export default async function Detail({
           <section aria-label="Related scholarships">
             <h2>Related scholarships</h2>
             <div className="grid">
-              {also.map((item) => (
+              {also.map(presentScholarship).map((item) => (
                 <article key={item.id} className="card">
                   <a href={'/scholarships/' + item.slug}>{item.title}</a>
                   <p>{countryName(item.hostCountry)}</p>
