@@ -381,6 +381,40 @@ export async function SearchResults({
                     ← Previous page
                   </Link>
                 )}
+                {[
+                  ...new Set([
+                    1,
+                    Math.ceil(data.total / data.limit),
+                    ...Array.from({ length: 5 }, (_, i) => f.page - 2 + i),
+                  ]),
+                ]
+                  .filter(
+                    (page) =>
+                      page >= 1 && page <= Math.ceil(data.total / data.limit),
+                  )
+                  .sort((a, b) => a - b)
+                  .map((page, index, pages) => (
+                    <span key={page} className="row">
+                      {index > 0 && page - pages[index - 1] > 1 && (
+                        <span aria-hidden="true">…</span>
+                      )}
+                      <Link
+                        className={
+                          page === f.page ? 'button' : 'button secondary'
+                        }
+                        aria-label={'Page ' + page}
+                        aria-current={page === f.page ? 'page' : undefined}
+                        href={
+                          base +
+                          '?' +
+                          searchQuery({ ...f, page }) +
+                          '#opportunities'
+                        }
+                      >
+                        {page}
+                      </Link>
+                    </span>
+                  ))}
                 {data.total > data.page * data.limit && (
                   <Link
                     className="button"
@@ -391,7 +425,7 @@ export async function SearchResults({
                       '#opportunities'
                     }
                   >
-                    Next page →
+                    See more →
                   </Link>
                 )}
               </nav>

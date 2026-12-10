@@ -2272,3 +2272,52 @@ a {
   background: #e7efdc;
   color: #133022;
 }
+
+.campus-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}
+.campus-banner > div:first-child {
+  max-width: 25rem;
+}
+.campus-banner > div:first-child > p:last-child {
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: clamp(1.5rem, 3vw, 2.3rem);
+  margin: 0;
+}
+.campus-art {
+  position: relative;
+  flex-shrink: 0;
+  width: 360px;
+  max-width: 100%;
+}
+.campus-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 1rem;
+}
+.animation-control {
+  position: absolute;
+  bottom: 0.5rem;
+  right: 0.5rem;
+  font-size: 0.7rem;
+  padding: 0.4rem 0.6rem;
+  background: var(--paper, #f6f7f2);
+}
+@media (max-width: 600px) {
+  .campus-banner {
+    flex-direction: column;
+    text-align: center;
+    gap: 0.6rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .animation-control {
+    display: none;
+  }
+}

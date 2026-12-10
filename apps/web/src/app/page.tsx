@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { CampusAnimation } from '@/components/campus-animation';
 import { CoverageShowcase } from '@/components/coverage-showcase';
 import { PublicHeader, PublicFooter } from '@/components/public-shell';
 import { SearchResults } from '@/components/search-results';
@@ -34,13 +35,14 @@ export default async function Home({
   searchParams: Promise<SearchParams>;
 }) {
   const params = await searchParams;
-  const { filters, query } = parseSearch(params);
+  const { filters, query } = parseSearch(params, { limit: 8 });
   const african = removeFilter(query, 'openToAfricanStudents');
   if (!filters.openToAfricanStudents)
     african.set('openToAfricanStudents', 'true');
   return (
     <>
       <PublicHeader />
+      <CampusAnimation />
       <main id="main-content" className="container">
         <section className="hero">
           <div>
@@ -150,7 +152,12 @@ export default async function Home({
           </div>
           <CoverageShowcase />
         </section>
-        <SearchResults params={params} base="/" heroSearch />
+        <SearchResults
+          params={params}
+          base="/"
+          locked={{ limit: 8 }}
+          heroSearch
+        />
       </main>
       <PublicFooter />
     </>
