@@ -1,14 +1,13 @@
 # Verification: simpler publishing and scholarship email previews
 
-Date: 10 December 2026. All database writes and email previews in this report used a disposable localhost PostgreSQL database and synthetic contacts. No live email, deployment or remote schema change was performed.
+Date: 10 December 2026. This report records verification before the subsequent user-requested removal of the campus animation; its animation assets and browser test have since been removed. All database writes and email previews in this report used a disposable localhost PostgreSQL database and synthetic contacts. No live email, deployment or remote schema change was performed.
 
 ## Story
 
-A visitor sees the campus animation and eight scholarship cards, subscribes after a minute, confirms their email and receives a new-publication notification; staff select multiple degree levels and write coverage, costs and document instructions in one field.
+A visitor sees eight scholarship cards, subscribes after a minute, confirms their email and receives a new-publication notification; staff select multiple degree levels and write coverage, costs and document instructions in one field.
 
 | Boundary                        | Evidence                                                                                                                                                                                                                                                                  |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Animation                       | Built-in generated 3D cartoon; actual GIF and WebP contain 16 frames × 500 ms, loop=0 (forever); browser pause and reduced-motion still pass.                                                                                                                             |
 | Discovery                       | Browser verified eight results despite `limit=100`, numbered page 2, retained query parameters and working search/quick filters.                                                                                                                                          |
 | Editor → API → public detail    | Real Admin saved, published, edited and deleted a synthetic sample through the browser using all-level selection, deselecting one level and the combined notes field. Staff RBAC/first-password-change regressions pass.                                                  |
 | Timed invitation                | Browser clock verified no invitation at 59 seconds, invitation after 60 seconds, explicit checkbox consent, seven-day dismissal and manual reopening.                                                                                                                     |

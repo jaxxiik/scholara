@@ -342,9 +342,9 @@ The six user-supplied sources are registered and enabled: Bright Scholarship, MK
 
 Use **Ingestion → Run discovery now** for local scans (Admin only, once/minute, database lock, two-minute network budget). For unattended six-hour scans, deploy the API to a publicly reachable host and configure the existing GitHub Actions workflow's SCHOLARA_API_URL, SCHOLARA_CRON_SECRET and SCHOLARA_JOBS_ENABLED. Local `pnpm dev` has no in-process scheduler and GitHub cannot reach your localhost. Hosted schedules were not enabled as part of this change.
 
-## Campus animation, simpler posting and scholarship email subscriptions — 10 December 2026
+## Simpler posting and scholarship email subscriptions — 10 December 2026
 
-The homepage now shows an eight-second looping 3D cartoon of two students walking toward a university immediately after the header. The actual GIF is in `apps/web/public/illustrations/campus-walk.gif`; modern browsers receive the smaller animated WebP, and reduced-motion users receive a still image. A Pause/Play button is included. The built-in image generator produced the artwork; the saved prompt and asset details are in [docs/campus-animation.md](docs/campus-animation.md).
+The campus animation was removed at the user’s request. The homepage starts with its search hero immediately after the header.
 
 Admin and Editor forms now use independent degree checkboxes, **Select all levels** and **Clear levels**. All supported levels can be selected together. Coverage, student-paid costs and document instructions are written in **one combined text box**, with ordinary headings and line breaks. Existing records keep their structured cost lists and interactive checklists until edited. The editor converts those existing facts to readable text; unchanged legacy arrays are preserved, while edited combined notes replace stale arrays. The public detail and inquiry assistant display the combined notes without inventing structured costs or document requirements.
 
@@ -386,4 +386,4 @@ Publication requests immediately attempt a bounded delivery batch (up to 50 mess
 
 The separate `.github/workflows/newsletter.yml` retries the outbox every five minutes, gated by the existing `SCHOLARA_JOBS_ENABLED`, `SCHOLARA_API_URL` and `SCHOLARA_CRON_SECRET` settings. It wakes `/health` then POSTs `/api/v1/jobs/newsletter-dispatch` with `X-Cron-Secret`. No hosted schedule was enabled and there is no in-process cron. Locally, pending mail can be retried through that same secret-protected endpoint. Live Resend delivery remains unverified until a verified sender and deployment URL exist.
 
-Verification uses synthetic local accounts, disposable PostgreSQL, mocked provider requests and browser dry-run responses; no real keys are required. Current mobile cold-transfer measurements including the animation: homepage **422,527 B**; detail **268,873 B**, both under 500,000 B. `pnpm check:size` writes the exact report to ignored `artifacts/size-report.json`.
+Verification uses synthetic local accounts, disposable PostgreSQL, mocked provider requests and browser dry-run responses; no real keys are required. Historical mobile cold-transfer measurements before the animation was removed: homepage **422,527 B**; detail **268,873 B**, both under 500,000 B. `pnpm check:size` writes the exact report to ignored `artifacts/size-report.json`.

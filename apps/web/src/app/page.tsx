@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { CampusAnimation } from '@/components/campus-animation';
 import { CoverageShowcase } from '@/components/coverage-showcase';
 import { PublicHeader, PublicFooter } from '@/components/public-shell';
 import { SearchResults } from '@/components/search-results';
@@ -42,7 +41,6 @@ export default async function Home({
   return (
     <>
       <PublicHeader />
-      <CampusAnimation />
       <main id="main-content" className="container">
         <section className="hero">
           <div>

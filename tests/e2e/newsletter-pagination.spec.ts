@@ -25,38 +25,6 @@ test('homepage limits results to eight and keeps filters in numbered page links'
     ).toHaveAttribute('aria-current', 'page');
   }
 });
-test('campus illustration loops after the header, can pause and respects reduced motion', async ({
-  page,
-}) => {
-  await page.goto('/');
-  const art = page.locator('.campus-banner');
-  await expect(art.getByRole('img')).toHaveAttribute(
-    'src',
-    '/illustrations/campus-walk.gif',
-  );
-  expect(
-    await art.evaluate((el) =>
-      Boolean(
-        document.querySelector('header')!.compareDocumentPosition(el) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-      ),
-    ),
-  ).toBe(true);
-  await art.getByRole('button', { name: 'Pause animation' }).click();
-  await expect(
-    art.getByRole('button', { name: 'Play animation' }),
-  ).toHaveAttribute('aria-pressed', 'true');
-  await expect(art.getByRole('img')).toHaveJSProperty(
-    'currentSrc',
-    new URL('/illustrations/campus-walk-still.webp', page.url()).href,
-  );
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.reload();
-  await expect(art.getByRole('img')).toHaveJSProperty(
-    'currentSrc',
-    new URL('/illustrations/campus-walk-still.webp', page.url()).href,
-  );
-});
 test('subscription invitation waits one minute, validates consent, uses dry-run and remembers dismissal', async ({
   page,
 }) => {
