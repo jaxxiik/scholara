@@ -313,3 +313,15 @@ model Inquiry {
 
   @@index([resolved, createdAt])
 }
+
+model AiDraft {
+  id             String            @id @default(cuid())
+  sourceUrl      String            @unique
+  extraction     Json
+  bannerImageUrl String?
+  status         ScholarshipStatus @default(PENDING_REVIEW)
+  createdAt      DateTime          @default(now())
+  reviewedAt     DateTime?
+
+  @@index([status, createdAt])
+}

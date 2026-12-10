@@ -3,10 +3,12 @@ import Parser from 'rss-parser';
 import { Prisma } from '@prisma/client';
 import { config } from '../config';
 import { ingestionRepository as repo } from '../repositories/ingestion';
-import { publishingRepository } from '../repositories/publishing';
+import { sourceImage } from './source-image';
 import { safeFetch, publicUrl } from './safe-fetch';
 import { cleanPage, crawl, scraperLinks } from './crawler';
 import { extractSource, publishableDraft } from './extraction';
+import { aiDraftRepository } from '../repositories/ai-drafts';
+import { utcDay } from '@scholara/shared';
 import { normalizeSource } from '../utils/dedupe';
 import { revalidate } from './revalidate';
 import { AppError } from '../errors';
@@ -93,20 +95,32 @@ export async function ingest(signal: AbortSignal) {
             item.url,
             signal,
           );
-          // Evidence stripping warrants human handling, never silent unattended publication.
-          if (warnings.length)
-            throw new AppError(422, 'Source evidence is incomplete');
-          const input = publishableDraft(result, item.url);
-          if (await repo.duplicate(input)) {
+          // Keep unknown facts null in a private staging record for human completion.
+          // Never manufacture mandatory Scholarship fields to make an extraction fit.
+          void warnings;
+          if (result.confidence < config.AI_MIN_CONFIDENCE)
+            throw new AppError(422, 'Confidence below threshold');
+          let complete;
+          try {
+            complete = publishableDraft(result, item.url);
+          } catch {
+            /* Incomplete facts remain null in the private draft. */
+          }
+          if (complete && (await repo.duplicate(complete))) {
             stats.duplicates++;
             continue;
           }
-          const verified = await verifyLink(input.officialUrl, signal);
-          const auto = (await publishingRepository.setting())?.value === true;
-          input.status = auto && verified ? 'PUBLISHED' : 'PENDING_REVIEW';
+          if (!result.facts.title)
+            throw new AppError(422, 'No scholarship title found');
+          if (
+            result.facts.deadline &&
+            new Date(result.facts.deadline) < utcDay()
+          )
+            throw new AppError(422, 'Scholarship deadline has passed');
+          const bannerImageUrl = await sourceImage(item.body, item.url, signal);
           signal.throwIfAborted();
           try {
-            await repo.insert(input, verified);
+            await aiDraftRepository.insert(item.url, result, bannerImageUrl);
             stats.extracted++;
           } catch (error) {
             if (

@@ -41,11 +41,14 @@ export type FetchResult = {
   status: number;
   headers: http.IncomingHttpHeaders;
   body: string;
+  bytes?: Buffer;
 };
 export async function safeFetch(
   value: string,
   options: {
     method?: 'HEAD' | 'GET';
+    binary?: boolean;
+    accept?: string;
     signal?: AbortSignal;
     maxBytes?: number;
     redirects?: boolean;
@@ -87,6 +90,7 @@ export async function safeFetch(
             'User-Agent': config.CRAWLER_USER_AGENT,
             'Accept-Encoding': 'identity',
             Accept:
+              options.accept ??
               'text/html,application/rss+xml,application/atom+xml,text/plain,application/xml;q=0.9',
           },
         },
@@ -129,7 +133,10 @@ export async function safeFetch(
               url: url.href,
               status,
               headers: response.headers,
-              body: Buffer.concat(chunks).toString('utf8'),
+              body: options.binary
+                ? ''
+                : Buffer.concat(chunks).toString('utf8'),
+              ...(options.binary ? { bytes: Buffer.concat(chunks) } : {}),
             }),
           );
         },

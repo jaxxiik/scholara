@@ -31,6 +31,11 @@ export async function save(
   const previous = id ? await repo.byId(id) : null;
   if (id && !previous) throw new AppError(404, 'Scholarship not found');
   if (actor?.role === 'EDITOR') {
+    if (input.source !== 'MANUAL' || input.aiConfidence !== null)
+      throw new AppError(
+        403,
+        'Staff submissions must remain manually authored; AI recommendations are created by the discovery pipeline',
+      );
     if (!['DRAFT', 'PENDING_REVIEW'].includes(input.status))
       throw new AppError(
         403,

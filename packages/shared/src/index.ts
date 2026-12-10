@@ -735,3 +735,19 @@ export const accountSetupSchema = z
       });
   });
 export type AccountSetup = z.infer<typeof accountSetupSchema>;
+
+export const aiApprovalSchema = z
+  .object({
+    scholarship: scholarshipInputSchema,
+    reviewConfirmed: z.literal(true),
+  })
+  .strict();
+export type AiDraftView = {
+  id: string;
+  sourceUrl: string;
+  title: string;
+  bannerImageUrl: string | null;
+  confidence: number;
+  missing: string[];
+  draft: Partial<ScholarshipInput>;
+};

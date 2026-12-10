@@ -17,10 +17,12 @@ export const publishingService = {
     return result;
   },
   async settings() {
-    return { autoPublish: (await repo.setting())?.value === true };
+    return { autoPublish: false };
   },
   async saveSettings(autoPublish: boolean) {
-    await repo.saveSetting(autoPublish);
-    return { autoPublish };
+    if (autoPublish)
+      throw new AppError(400, 'AI recommendations require human approval');
+    await repo.saveSetting(false);
+    return { autoPublish: false };
   },
 };

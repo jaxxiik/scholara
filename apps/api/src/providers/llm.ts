@@ -38,6 +38,42 @@ const groqResponse = z.object({
     }),
   ),
 });
+// Large nested length bounds overwhelm Gemini's constrained decoder. Keep the
+// structural contract on the wire; the complete Zod schema still validates output.
+export function compactProviderSchema(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(compactProviderSchema);
+  if (!value || typeof value !== 'object') return value;
+  return Object.fromEntries(
+    Object.entries(value)
+      .filter(
+        ([key]) =>
+          ![
+            'minLength',
+            'maxLength',
+            'minItems',
+            'maxItems',
+            'pattern',
+            'format',
+            'minimum',
+            'maximum',
+            'default',
+            '$schema',
+            'description',
+          ].includes(key),
+      )
+      .map(([key, child]) => [
+        key,
+        key === 'properties' && child && typeof child === 'object'
+          ? Object.fromEntries(
+              Object.entries(child).map(([name, definition]) => [
+                name,
+                compactProviderSchema(definition),
+              ]),
+            )
+          : compactProviderSchema(child),
+      ]),
+  );
+}
 export class JsonLlmProvider implements LlmProvider {
   constructor(
     private provider: 'gemini' | 'groq',
@@ -81,7 +117,7 @@ export class JsonLlmProvider implements LlmProvider {
           contents: [{ role: 'user', parts: [{ text: prompt }] }],
           generationConfig: {
             responseMimeType: 'application/json',
-            responseJsonSchema: jsonSchema,
+            responseJsonSchema: compactProviderSchema(jsonSchema),
             maxOutputTokens: maxTokens,
           },
         }

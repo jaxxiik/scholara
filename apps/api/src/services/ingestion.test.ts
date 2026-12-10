@@ -1,3 +1,6 @@
+vi.mock('../repositories/ai-drafts', () => ({
+  aiDraftRepository: { insert: vi.fn() },
+}));
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 vi.mock('../repositories/ingestion', () => ({
   ingestionRepository: {
@@ -41,6 +44,7 @@ import { extractSource } from './extraction';
 import { safeFetch } from './safe-fetch';
 import { ingest, verifyLinks, verifyLink } from './ingestion';
 import { config } from '../config';
+import { aiDraftRepository } from '../repositories/ai-drafts';
 const original = { ...config };
 afterEach(() => Object.assign(config, original));
 beforeEach(() => {
@@ -106,13 +110,10 @@ describe('bounded ingestion and link jobs', () => {
   it('sends valid AI items to moderation by default and records run totals', async () => {
     const totals = await ingest(AbortSignal.timeout(5000));
     expect(totals.extracted).toBe(1);
-    expect(repo.insert).toHaveBeenCalledWith(
-      expect.objectContaining({
-        status: 'PENDING_REVIEW',
-        source: 'AI_PIPELINE',
-        intakeYear: 2027,
-      }),
-      true,
+    expect(aiDraftRepository.insert).toHaveBeenCalledWith(
+      'https://source.example/award',
+      expect.objectContaining({ intakeYear: 2027 }),
+      null,
     );
     expect(repo.finish).toHaveBeenCalledWith(
       'run',
@@ -120,15 +121,13 @@ describe('bounded ingestion and link jobs', () => {
       expect.objectContaining({ extracted: 1, failed: 0 }),
     );
   });
-  it('publishes only when enabled and the official link succeeds', async () => {
+  it('requires human approval even when legacy autoPublish is enabled', async () => {
     vi.mocked(publishingRepository.setting).mockResolvedValue({
       value: true,
     } as Awaited<ReturnType<typeof publishingRepository.setting>>);
     await ingest(AbortSignal.timeout(5000));
-    expect(repo.insert).toHaveBeenCalledWith(
-      expect.objectContaining({ status: 'PUBLISHED' }),
-      true,
-    );
+    expect(aiDraftRepository.insert).toHaveBeenCalledOnce();
+    expect(repo.insert).not.toHaveBeenCalled();
   });
   it('keeps failed official links in review even when autoPublish is on', async () => {
     vi.mocked(publishingRepository.setting).mockResolvedValue({
@@ -141,10 +140,8 @@ describe('bounded ingestion and link jobs', () => {
       body: '',
     });
     await ingest(AbortSignal.timeout(5000));
-    expect(repo.insert).toHaveBeenCalledWith(
-      expect.objectContaining({ status: 'PENDING_REVIEW' }),
-      false,
-    );
+    expect(aiDraftRepository.insert).toHaveBeenCalledOnce();
+    expect(repo.insert).not.toHaveBeenCalled();
   });
   it('rejects low confidence and persists a sanitized error code', async () => {
     const data = await vi.mocked(extractSource)(

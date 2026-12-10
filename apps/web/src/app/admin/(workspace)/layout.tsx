@@ -1,3 +1,4 @@
+import { BrandLogo } from '@/components/brand-logo';
 import Link from 'next/link';
 import { requireSession } from '@/lib/admin';
 import { Logout } from '@/components/admin/logout';
@@ -11,7 +12,7 @@ export default async function Workspace({
     <div className="admin">
       <aside className="sidebar">
         <Link prefetch={false} href="/admin" className="brand">
-          scholara✳
+          <BrandLogo />
         </Link>
         <p>Publishing workspace</p>
         <nav aria-label="Administration">
@@ -32,6 +33,7 @@ export default async function Workspace({
                   ['/admin/scholarships/new', 'Post New Scholarship'],
                   ['/admin/scholarships', 'My Draft Submissions'],
                 ]),
+            ['/admin/recommendations', 'AI Recommendations'],
             ['/admin/password', 'Change Password'],
             ['/', 'View site ↗'],
           ].map(([url, label]) => (

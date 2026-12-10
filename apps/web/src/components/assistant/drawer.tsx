@@ -127,6 +127,11 @@ export default function AssistantDrawer({ onClose }: { onClose: () => void }) {
               </p>
               <div className="assistant-answer">
                 <span className="assistant-speaker">Scholara</span>
+                {turn.response.mode === 'AI' && (
+                  <p className="assistant-mode">
+                    AI connected · grounded in published listings and FAQs
+                  </p>
+                )}
                 {turn.response.mode === 'BASIC' && (
                   <p className="assistant-mode">
                     Basic mode · AI interpretation unavailable

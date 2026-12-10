@@ -1,5 +1,6 @@
 'use client';
 import { useState, useRef } from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { CountryPicker } from './country-picker';
 import { CostFields, DocumentFields } from './structured-fields';
@@ -43,8 +44,9 @@ type Props = {
   initial?: Scholarship;
   draft?: Partial<ScholarshipInput>;
   role?: 'ADMIN' | 'EDITOR';
+  aiDraftId?: string;
 };
-export function Editor({ initial, draft, role = 'ADMIN' }: Props) {
+export function Editor({ initial, draft, role = 'ADMIN', aiDraftId }: Props) {
   const defaults = {
     ...initialValues,
     ...(draft
@@ -64,6 +66,9 @@ export function Editor({ initial, draft, role = 'ADMIN' }: Props) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [banner, setBanner] = useState(start.bannerImageUrl ?? '');
+  const [previewBanner, setPreviewBanner] = useState(
+    start.bannerImageUrl ?? '',
+  );
   const [uploading, setUploading] = useState(false);
   const [hostCountry, setHostCountry] = useState(start.hostCountry ?? '');
   const [eligibleCountries, setEligibleCountries] = useState(
@@ -245,11 +250,17 @@ export function Editor({ initial, draft, role = 'ADMIN' }: Props) {
         return;
       }
       const r = await fetch(
-        '/api/v1/admin/scholarships' + (initial ? '/' + initial.id : ''),
+        aiDraftId
+          ? '/api/v1/admin/ai-drafts/' + aiDraftId + '/approve'
+          : '/api/v1/admin/scholarships' + (initial ? '/' + initial.id : ''),
         {
-          method: initial ? 'PUT' : 'POST',
+          method: !aiDraftId && initial ? 'PUT' : 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(parsed.data),
+          body: JSON.stringify(
+            aiDraftId
+              ? { scholarship: parsed.data, reviewConfirmed: true }
+              : parsed.data,
+          ),
         },
       );
       const result = await r.json();
@@ -262,7 +273,9 @@ export function Editor({ initial, draft, role = 'ADMIN' }: Props) {
           ? 'Saved successfully.'
           : 'Saved. Public cache will refresh within 60 seconds.',
       );
-      if (!initial) router.replace('/admin/scholarships/' + result.item.id);
+      if (aiDraftId) router.replace('/admin/recommendations');
+      else if (!initial)
+        router.replace('/admin/scholarships/' + result.item.id);
       router.refresh();
     } catch {
       setMessage('Unable to save. Check your entries and your connection.');
@@ -276,9 +289,64 @@ export function Editor({ initial, draft, role = 'ADMIN' }: Props) {
       className="editor stack"
       onSubmit={(e) => {
         e.preventDefault();
-        void save('DRAFT');
+        void save(aiDraftId ? 'PUBLISHED' : 'DRAFT');
       }}
     >
+      <fieldset>
+        <legend>Scholarship photo — shown before the summary</legend>
+        <label>
+          Upload banner (JPEG / PNG / WebP, max 5MB)
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            disabled={uploading}
+            onChange={async (e) => {
+              const file = e.target.files?.[0];
+              if (!file) return;
+              setUploading(true);
+              setMessage('');
+              try {
+                const f = new FormData();
+                f.set('image', file);
+                const r = await fetch('/api/v1/admin/banners', {
+                  method: 'POST',
+                  body: f,
+                });
+                const data = await r.json();
+                if (!r.ok)
+                  throw new Error(data.error?.message ?? 'Upload failed');
+                setBanner(data.url);
+                setPreviewBanner(data.url);
+              } catch (err) {
+                setMessage(
+                  err instanceof Error ? err.message : 'Upload failed',
+                );
+              } finally {
+                setUploading(false);
+              }
+            }}
+          />
+        </label>
+        <label>
+          Banner URL
+          <input
+            type="url"
+            value={banner}
+            onChange={(e) => setBanner(e.target.value)}
+          />
+        </label>
+        {banner && banner === previewBanner && (
+          <Image
+            src={banner}
+            alt="Selected scholarship photo"
+            width={800}
+            height={300}
+            style={{ width: '100%', height: 'auto', objectFit: 'cover' }}
+          />
+        )}
+        {list('tags', 'Tags')}
+        {check('isSample', 'Fictional sample — display prominent demo labels')}
+      </fieldset>
       <fieldset>
         <legend>Core information</legend>
         {text('title', 'Scholarship title', 'text', true)}
@@ -466,65 +534,29 @@ export function Editor({ initial, draft, role = 'ADMIN' }: Props) {
           onChange={setRequiredDocuments}
         />
       </fieldset>
-      <fieldset>
-        <legend>Banner & organization</legend>
-        <label>
-          Upload banner (JPEG / PNG / WebP, max 5MB)
-          <input
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            disabled={uploading}
-            onChange={async (e) => {
-              const file = e.target.files?.[0];
-              if (!file) return;
-              setUploading(true);
-              setMessage('');
-              try {
-                const f = new FormData();
-                f.set('image', file);
-                const r = await fetch('/api/v1/admin/banners', {
-                  method: 'POST',
-                  body: f,
-                });
-                const data = await r.json();
-                if (!r.ok)
-                  throw new Error(data.error?.message ?? 'Upload failed');
-                setBanner(data.url);
-              } catch (err) {
-                setMessage(
-                  err instanceof Error ? err.message : 'Upload failed',
-                );
-              } finally {
-                setUploading(false);
-              }
-            }}
-          />
-        </label>
-        <label>
-          Banner URL
-          <input
-            type="url"
-            value={banner}
-            onChange={(e) => setBanner(e.target.value)}
-          />
-        </label>
-        {list('tags', 'Tags')}
-        {check('isSample', 'Fictional sample — display prominent demo labels')}
-      </fieldset>
+
       <fieldset>
         <legend>Editorial provenance</legend>
         <div className="two">
-          {select('source', 'Source', [
-            'MANUAL',
-            'AI_MAGIC_PASTE',
-            'AI_PIPELINE',
-          ])}
+          {role === 'ADMIN' ? (
+            select('source', 'Source', [
+              'MANUAL',
+              'AI_MAGIC_PASTE',
+              'AI_PIPELINE',
+            ])
+          ) : (
+            <input type="hidden" name="source" value="MANUAL" />
+          )}
           {text('sourceUrl', 'Source URL', 'url')}
           {text('intakeYear', 'Intake year (blank if unknown)', 'number')}
-          {text(
-            'aiConfidence',
-            'AI confidence (0–1; blank for manual)',
-            'number',
+          {role === 'ADMIN' ? (
+            text(
+              'aiConfidence',
+              'AI confidence (0–1; blank for manual)',
+              'number',
+            )
+          ) : (
+            <input type="hidden" name="aiConfidence" value="" />
           )}
           {role === 'ADMIN' &&
             select('status', 'Current / target status', [
@@ -539,7 +571,7 @@ export function Editor({ initial, draft, role = 'ADMIN' }: Props) {
           drafts require review before publishing.
         </p>
       </fieldset>
-      {role === 'EDITOR' && (
+      {role === 'EDITOR' && !aiDraftId && (
         <p className="notice">
           Your submissions stay private until an administrator approves them.
           Submitted drafts are marked Pending Admin Verification.
@@ -582,78 +614,94 @@ export function Editor({ initial, draft, role = 'ADMIN' }: Props) {
         </p>
       )}
       <div className="editor-bar">
-        {initial && role === 'ADMIN' && (
-          <button
-            type="button"
-            className="danger"
-            disabled={busy || uploading}
-            onClick={async () => {
-              if (
-                !window.confirm(
-                  'Permanently delete this scholarship and its related records?',
-                )
-              )
-                return;
-              setBusy(true);
-              try {
-                const r = await fetch(
-                  '/api/v1/admin/scholarships/' + initial.id,
-                  { method: 'DELETE' },
-                );
-                if (!r.ok) throw new Error();
-                router.push('/admin/scholarships');
-                router.refresh();
-              } catch {
-                setMessage('Delete failed. Administrator access is required.');
-              } finally {
-                setBusy(false);
-              }
-            }}
-          >
-            Delete
-          </button>
-        )}
-        <button
-          className="secondary"
-          type="submit"
-          disabled={busy || uploading}
-        >
-          Save draft
-        </button>
-        {role === 'ADMIN' ? (
+        {aiDraftId ? (
           <>
-            {' '}
-            <button
-              className="secondary"
-              type="button"
-              disabled={busy || uploading}
-              onClick={() =>
-                void save(
-                  String(
-                    new FormData(formRef.current!).get('status'),
-                  ) as ScholarshipInput['status'],
-                )
-              }
-            >
-              Save selected status
-            </button>
-            <button
-              type="button"
-              disabled={busy || uploading}
-              onClick={() => void save('PUBLISHED')}
-            >
-              {busy ? 'Saving…' : 'Publish →'}
+            <label>
+              <input type="checkbox" required /> I verified the required facts
+              and official application link; publish this opportunity.
+            </label>
+            <button type="submit" disabled={busy || uploading}>
+              Approve & publish
             </button>
           </>
         ) : (
-          <button
-            type="button"
-            disabled={busy || uploading}
-            onClick={() => void save('PENDING_REVIEW')}
-          >
-            {busy ? 'Submitting…' : 'Submit for Admin Verification'}
-          </button>
-        )}
+          <>
+            {initial && role === 'ADMIN' && (
+              <button
+                type="button"
+                className="danger"
+                disabled={busy || uploading}
+                onClick={async () => {
+                  if (
+                    !window.confirm(
+                      'Permanently delete this scholarship and its related records?',
+                    )
+                  )
+                    return;
+                  setBusy(true);
+                  try {
+                    const r = await fetch(
+                      '/api/v1/admin/scholarships/' + initial.id,
+                      { method: 'DELETE' },
+                    );
+                    if (!r.ok) throw new Error();
+                    router.push('/admin/scholarships');
+                    router.refresh();
+                  } catch {
+                    setMessage(
+                      'Delete failed. Administrator access is required.',
+                    );
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+              >
+                Delete
+              </button>
+            )}
+            <button
+              className="secondary"
+              type="submit"
+              disabled={busy || uploading}
+            >
+              Save draft
+            </button>
+            {role === 'ADMIN' ? (
+              <>
+                {' '}
+                <button
+                  className="secondary"
+                  type="button"
+                  disabled={busy || uploading}
+                  onClick={() =>
+                    void save(
+                      String(
+                        new FormData(formRef.current!).get('status'),
+                      ) as ScholarshipInput['status'],
+                    )
+                  }
+                >
+                  Save selected status
+                </button>
+                <button
+                  type="button"
+                  disabled={busy || uploading}
+                  onClick={() => void save('PUBLISHED')}
+                >
+                  {busy ? 'Saving…' : 'Publish →'}
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                disabled={busy || uploading}
+                onClick={() => void save('PENDING_REVIEW')}
+              >
+                {busy ? 'Submitting…' : 'Submit for Admin Verification'}
+              </button>
+            )}
+          </>
+        )}{' '}
       </div>
     </form>
   );

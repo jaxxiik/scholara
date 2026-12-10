@@ -2217,3 +2217,58 @@ a {
     animation: none;
   }
 }
+
+.brand-image {
+  width: 168px;
+  height: 36px;
+  object-fit: contain;
+  display: block;
+}
+.scholarship-illustration {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 160px;
+  padding: 1.25rem;
+  background: #133022;
+  color: white;
+  border-radius: 7px;
+  overflow: hidden;
+}
+.scholarship-illustration svg {
+  flex: none;
+  max-width: 25%;
+}
+.scholarship-illustration div {
+  min-width: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+.scholarship-illustration span {
+  color: #b8f36a;
+  font-size: 0.7rem;
+}
+.scholarship-illustration strong {
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: 1.4rem;
+  line-height: 1.15;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+.scholarship-illustration small {
+  font-size: 0.6rem;
+  color: #d4dfd0;
+}
+.detail-illustration {
+  min-height: 260px;
+  margin-bottom: 1.5rem;
+}
+.detail-illustration strong {
+  font-size: 2rem;
+}
+.assistant-starters button:hover:not(:disabled),
+.assistant-starters button:focus-visible {
+  background: #e7efdc;
+  color: #133022;
+}

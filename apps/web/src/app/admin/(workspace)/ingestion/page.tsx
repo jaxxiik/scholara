@@ -1,3 +1,7 @@
+import {
+  DiscoveryControl,
+  type DiscoveryStatus,
+} from '@/components/admin/discovery-control';
 import { notFound } from 'next/navigation';
 import { adminApi, requireSession } from '@/lib/admin';
 import {
@@ -17,18 +21,20 @@ type Run = {
 };
 export default async function Ingestion() {
   if ((await requireSession()).role !== 'ADMIN') notFound();
-  const [sources, runs] = await Promise.all([
+  const [sources, runs, status] = await Promise.all([
     adminApi<Source[]>('/ingestion/sources'),
     adminApi<Run[]>('/ingestion/runs'),
+    adminApi<DiscoveryStatus>('/recommendations/status'),
   ]);
   return (
     <>
       <h1>Ingestion sources & run history</h1>
       <p>
         New sources are disabled by default. Jobs respect robots.txt and process
-        a bounded batch. AI items go to moderation unless auto-publishing is
-        enabled and the official link succeeds.
+        a bounded batch. AI discoveries always require human approval from Admin
+        or staff.
       </p>
+      <DiscoveryControl status={status} />
       <IngestionSources sources={sources} />
       <h2>Latest runs</h2>
       {runs.length ? (

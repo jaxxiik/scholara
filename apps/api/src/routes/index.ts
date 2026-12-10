@@ -1,3 +1,4 @@
+import * as recommendations from '../controllers/recommendations';
 import { assistant } from '../controllers/assistant';
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
@@ -114,6 +115,26 @@ admin.post(
     },
   }).single('image'),
   scholarships.banner,
+);
+admin.get('/ai-drafts', recommendations.drafts);
+admin.get('/ai-drafts/:id', recommendations.draft);
+admin.post('/ai-drafts/:id/approve', recommendations.approveDraft);
+admin.post('/ai-drafts/:id/reject', recommendations.rejectDraft);
+admin.get('/recommendations', recommendations.pending);
+admin.get('/recommendations/status', recommendations.status);
+admin.get('/recommendations/:id', recommendations.detail);
+admin.put('/recommendations/:id/banner', recommendations.banner);
+admin.post('/recommendations/:id/:action', recommendations.moderate);
+admin.post(
+  '/ingestion/run',
+  requireOwner,
+  rateLimit({
+    windowMs: 60000,
+    limit: 1,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+  }),
+  recommendations.run,
 );
 admin.get('/moderation', requireOwner, publishing.pending);
 admin.post('/moderation/bulk-approve', requireOwner, publishing.bulk);

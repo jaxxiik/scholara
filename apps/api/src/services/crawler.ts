@@ -111,11 +111,15 @@ export function cleanPage(html: string, url: string) {
 export function scraperLinks(html: string, url: string) {
   const $ = load(html);
   const links = new Set<string>();
-  $('a[href]').each((_, el) => {
+  $('nav,header,footer,aside').remove();
+  const root = $('main').first().length ? $('main').first() : $('body');
+  root.find('a[href]').each((_, el) => {
     try {
       const u = publicUrl(new URL($(el).attr('href')!, url).href);
       if (
         u.origin === new URL(url).origin &&
+        u.href !== new URL(url).href &&
+        !/\/(?:category|tag|page|author|wp-json)\//i.test(u.pathname) &&
         /scholarship|fellowship|funding|award/i.test(
           $(el).text() + ' ' + u.pathname,
         ) &&

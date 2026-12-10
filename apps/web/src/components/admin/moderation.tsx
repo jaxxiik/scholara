@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { StaffScholarship } from '@scholara/shared';
 export function Moderation({ items }: { items: StaffScholarship[] }) {
@@ -8,6 +8,12 @@ export function Moderation({ items }: { items: StaffScholarship[] }) {
   const [busy, setBusy] = useState(false);
   const [ids, setIds] = useState<string[]>([]);
   const router = useRouter();
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (!busy && document.visibilityState === 'visible') router.refresh();
+    }, 15000);
+    return () => clearInterval(timer);
+  }, [router, busy]);
   async function act(path: string, body?: unknown) {
     setBusy(true);
     try {
@@ -65,7 +71,14 @@ export function Moderation({ items }: { items: StaffScholarship[] }) {
                 : 'Not specified')}
           </p>
           <div className="row">
-            <Link prefetch={false} href={'/admin/scholarships/' + s.id}>
+            <Link
+              prefetch={false}
+              href={
+                (s.source === 'AI_PIPELINE'
+                  ? '/admin/recommendations/'
+                  : '/admin/scholarships/') + s.id
+              }
+            >
               Review all fields →
             </Link>
             <button disabled={busy} onClick={() => void act(s.id + '/approve')}>

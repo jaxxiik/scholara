@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 export function Settings({ initial }: { initial: boolean }) {
-  const [enabled, setEnabled] = useState(initial);
+  void initial;
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   return (
@@ -14,7 +14,7 @@ export function Settings({ initial }: { initial: boolean }) {
           const r = await fetch('/api/v1/admin/settings', {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ autoPublish: enabled }),
+            body: JSON.stringify({ autoPublish: false }),
           });
           setMessage(
             r.ok
@@ -30,18 +30,14 @@ export function Settings({ initial }: { initial: boolean }) {
     >
       <label>
         <span>
-          <input
-            type="checkbox"
-            checked={enabled}
-            onChange={(e) => setEnabled(e.target.checked)}
-          />{' '}
-          Automatically publish AI pipeline items
+          <input type="checkbox" disabled checked={false} /> Automatically
+          publish AI pipeline items
         </span>
       </label>
       <p className="muted">
-        Default: off. AI items wait in the moderation queue unless this is
-        enabled and their official link passes verification. Magic Paste always
-        requires human review.
+        AI recommendations always wait for human review. Admin or staff may
+        approve an AI recommendation; only Admin may approve manually posted
+        staff drafts. This setting cannot bypass review.
       </p>
       <button disabled={busy}>Save settings</button>
       <p role="status">{message}</p>

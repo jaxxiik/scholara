@@ -1,3 +1,4 @@
+import { BrandLogo } from '@/components/brand-logo';
 import { loginError } from '@/lib/login-errors';
 import { LoginForm } from '@/components/admin/login-form';
 export default async function Login({
@@ -9,7 +10,9 @@ export default async function Login({
   const changed = params.passwordChanged === 'true';
   return (
     <main className="card login">
-      <p className="brand">scholara✳</p>
+      <p className="brand">
+        <BrandLogo />
+      </p>
       <h1>Welcome back.</h1>
       <p className="muted">Sign in to your publishing workspace.</p>
       {changed && (

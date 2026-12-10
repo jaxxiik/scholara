@@ -4,6 +4,7 @@ import {
   JsonLlmProvider,
   FallbackLlmProvider,
   extractionJsonSchema,
+  compactProviderSchema,
 } from './llm';
 import { config } from '../config';
 const original = { ...config };
@@ -111,4 +112,20 @@ describe('structured provider adapters', () => {
     ).rejects.toThrow();
     expect(fallback.extract).not.toHaveBeenCalled();
   });
+});
+
+it('reduces decoder complexity without removing fields or enums and retains full local validation', () => {
+  const wire = JSON.stringify(compactProviderSchema(extractionJsonSchema));
+  expect(wire).not.toContain('maxLength');
+  expect(wire).not.toContain('maxItems');
+  expect(wire).toContain('officialUrl');
+  expect(wire).toContain('additionalProperties');
+  expect(wire).toContain('FULL');
+  expect(
+    aiExtractionSchema.safeParse({
+      facts: { title: 'x' },
+      confidence: 2,
+      evidence: [],
+    }).success,
+  ).toBe(false);
 });

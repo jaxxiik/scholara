@@ -66,8 +66,12 @@ export const ingestionRepository = {
     }
     return fingerprints;
   },
-  knownSource: (sourceUrl: string) =>
-    prisma.scholarship.findUnique({
+  knownSource: async (sourceUrl: string) =>
+    (await prisma.scholarship.findUnique({
+      where: { sourceUrl: normalizeSource(sourceUrl) },
+      select: { id: true },
+    })) ??
+    prisma.aiDraft.findUnique({
       where: { sourceUrl: normalizeSource(sourceUrl) },
       select: { id: true },
     }),

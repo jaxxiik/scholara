@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import { ScholarshipImage } from './scholarship-image';
 import Link from 'next/link';
 import {
   countryName,
@@ -19,17 +19,7 @@ export function ScholarshipCard({ item: s }: { item: Scholarship }) {
   const days = s.deadline && !s.isRolling ? daysUntil(s.deadline) : null;
   return (
     <article className="card scholarship-card" data-reveal>
-      {s.bannerImageUrl && (
-        <Image
-          className="card-thumbnail"
-          src={s.bannerImageUrl}
-          alt=""
-          width={400}
-          height={160}
-          sizes="(max-width: 700px) 100vw, 350px"
-          loading="lazy"
-        />
-      )}
+      <ScholarshipImage item={s} />
       <div className="card-meta">
         <span className="eyebrow">SCHOLARSHIP / OPPORTUNITY</span>
         {s.isSample && <span className="preview-tag">Preview</span>}

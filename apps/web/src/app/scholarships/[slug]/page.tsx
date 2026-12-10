@@ -1,6 +1,6 @@
 import { PreviewNotice } from '@/components/preview-notice';
 import { presentScholarship } from '@/lib/presentation';
-import Image from 'next/image';
+import { ScholarshipImage } from '@/components/scholarship-image';
 import Link from 'next/link';
 import Markdown from 'react-markdown';
 import { notFound } from 'next/navigation';
@@ -155,16 +155,7 @@ export default async function Detail({
               : `${remaining} days until the deadline`}
           </p>
         )}
-        {s.bannerImageUrl && (
-          <Image
-            className="detail-banner"
-            src={s.bannerImageUrl}
-            alt={s.providerName + ' scholarship banner'}
-            width={1200}
-            height={400}
-            sizes="(max-width: 900px) 100vw, 852px"
-          />
-        )}
+        <ScholarshipImage item={s} detail />
         <div className="detail-header">
           <p className="eyebrow">
             {s.providerName} · {countryName(s.hostCountry)}

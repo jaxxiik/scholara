@@ -1,3 +1,5 @@
+import { BrandLogo } from './brand-logo';
+import { footerCopy } from '@/content/site-copy';
 import { AssistantLauncher } from './assistant/launcher';
 import Link from 'next/link';
 import { Suspense } from 'react';
@@ -37,7 +39,7 @@ export function PublicHeader() {
             href="/"
             aria-label="Scholara home"
           >
-            scholara<span>*</span>
+            <BrandLogo />
           </Link>
           <nav className="desktop-nav" aria-label="Main">
             <Link prefetch={false} href="/scholarships">
@@ -83,12 +85,9 @@ export function PublicFooter() {
         <div className="footer-grid">
           <div>
             <Link prefetch={false} className="brand" href="/">
-              scholara<span>*</span>
+              <BrandLogo dark />
             </Link>
-            <p>
-              A clearer path to your next chapter. Scholarship information with
-              the facts—and the real costs—in view.
-            </p>
+            <p>{footerCopy.mission}</p>
             <div className="social-links">
               {(['Facebook', 'Instagram', 'X'] as const).map((name) => (
                 <a
@@ -102,7 +101,7 @@ export function PublicFooter() {
             </div>
           </div>
           <nav aria-label="Explore">
-            <h2>Explore</h2>
+            <h2>{footerCopy.exploreHeading}</h2>
             <Link href="/scholarships">Find Scholarships</Link>
             <Link href="/scholarships?eligibilityScope=WORLDWIDE">
               Open Worldwide
@@ -112,7 +111,7 @@ export function PublicFooter() {
             <Link href="/contact">Contact</Link>
           </nav>
           <nav aria-label="Support and legal">
-            <h2>Support &amp; Legal</h2>
+            <h2>{footerCopy.legalHeading}</h2>
             <Link href="/faq">FAQs</Link>
             <Link href="/privacy">Privacy Policy</Link>
             <a href="/privacy#cookie-preferences" data-cookie-preferences>
@@ -120,21 +119,20 @@ export function PublicFooter() {
             </a>
           </nav>
           <div>
-            <h2>A little guidance?</h2>
-            <p>Get in touch with the Scholara team.</p>
+            <h2>{footerCopy.helpHeading}</h2>
+            <p>{footerCopy.helpText}</p>
             <Link className="whatsapp-link" href="/contact">
-              Contact support ↗
+              {footerCopy.contactLabel}
             </Link>
             <p className="footer-trust">
-              <span aria-hidden="true">✓</span> Official sources. Transparent
-              costs. Always check the provider’s current requirements.
+              <span aria-hidden="true">✓</span> {footerCopy.trustNote}
             </p>
           </div>
         </div>
         <div className="footer-bottom">
           <span>© {new Date().getUTCFullYear()} Scholara</span>
-          <span>Big ambitions. Clear opportunities.</span>
-          <a href="#main-content">Back to top ↑</a>
+          <span>{footerCopy.tagline}</span>
+          <a href="#main-content">{footerCopy.backToTop}</a>
         </div>
       </footer>
       <CookiePreferences />
