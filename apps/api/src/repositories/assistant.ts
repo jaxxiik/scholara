@@ -25,7 +25,7 @@ export const assistantRepository = {
         outOfPocketItems: unknown;
       }[]
     >(Prisma.sql`
-      SELECT s.slug,s.title,s."providerName",s."hostCountry",s."englishRequirement",s."englishNotes",s."coveredItems",s."outOfPocketItems",s."applicationDetails"
+      SELECT s.slug,s.title,s."providerName",s."hostCountry",s."englishRequirement",s."englishNotes",s."coveredItems",s."outOfPocketItems",COALESCE(to_jsonb(s)->>'applicationDetails', '') AS "applicationDetails"
       FROM "Scholarship" s WHERE ${buildSearchWhere(filters)} AND s."isSample"=false
       ORDER BY ${searchOrder(filters)} LIMIT 3`);
     return rows;
