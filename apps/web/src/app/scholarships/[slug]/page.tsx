@@ -199,18 +199,6 @@ export default async function Detail({
                 </p>
               )}
             </div>
-            {!s.isSample && (
-              <a
-                className="button"
-                href={s.officialUrl}
-                data-official-link
-                data-scholarship-slug={s.slug}
-                target="_blank"
-                rel="noopener noreferrer nofollow"
-              >
-                Visit the official site ↗
-              </a>
-            )}
           </div>
         </div>
         {s.applicationDetails ? (
@@ -371,6 +359,28 @@ export default async function Detail({
                 </article>
               ))}
             </div>
+          </section>
+        )}
+        {!s.isSample && (
+          <section
+            className="card detail-official"
+            aria-label="Official scholarship portal"
+          >
+            <h2>Continue on the official website</h2>
+            <p>
+              Check the provider’s latest requirements, costs and application
+              instructions.
+            </p>
+            <a
+              className="button"
+              href={s.officialUrl}
+              data-official-link
+              data-scholarship-slug={s.slug}
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+            >
+              Visit the official site ↗
+            </a>
           </section>
         )}
         <script
