@@ -98,6 +98,7 @@ export const scholarshipFields = z
     fundingType: z.enum(['FULL', 'PARTIAL', 'TUITION_ONLY', 'STIPEND_ONLY']),
     summary: z.string().min(10).max(600),
     description: z.string().min(20).max(100000),
+    applicationDetails: z.string().trim().max(20000).default(''),
     coveredItems: z.array(costItemSchema).max(50).default([]),
     outOfPocketItems: z.array(costItemSchema).max(50).default([]),
     englishRequirement: z.enum([
@@ -380,6 +381,7 @@ export const moderationActionSchema = z.enum(['approve', 'reject']);
 export const jobNameSchema = z.enum([
   'ingest',
   'deadline-alerts',
+  'newsletter-dispatch',
   'verify-links',
 ]);
 
@@ -751,3 +753,19 @@ export type AiDraftView = {
   missing: string[];
   draft: Partial<ScholarshipInput>;
 };
+
+export const newsletterSubscribeSchema = z
+  .object({
+    name: z.string().trim().min(2).max(120),
+    email: z
+      .string()
+      .trim()
+      .email()
+      .max(254)
+      .transform((v) => v.toLowerCase()),
+    consent: z.literal(true),
+  })
+  .strict();
+export const newsletterTokenSchema = z
+  .object({ token: z.string().regex(/^[a-f0-9]{64}$/) })
+  .strict();

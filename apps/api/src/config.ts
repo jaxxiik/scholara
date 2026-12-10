@@ -32,6 +32,8 @@ const schema = z.object({
   GEMINI_API_KEY: z.string().optional(),
   GROQ_API_KEY: z.string().optional(),
   RESEND_API_KEY: z.string().optional(),
+  EMAIL_FROM: z.string().email().optional().or(z.literal('')),
+  EMAIL_DELIVERY: z.enum(['auto', 'dry-run', 'resend', 'off']).default('auto'),
 });
 const parsed = schema.safeParse(process.env);
 if (!parsed.success)
@@ -51,3 +53,19 @@ if (
   )
 )
   throw new Error('Replace example secrets before production deployment');
+
+if (
+  config.EMAIL_DELIVERY === 'resend' &&
+  (!config.RESEND_API_KEY || !config.EMAIL_FROM)
+)
+  throw new Error('Resend delivery requires RESEND_API_KEY and EMAIL_FROM');
+if (
+  (config.EMAIL_DELIVERY === 'resend' ||
+    (config.EMAIL_DELIVERY === 'auto' &&
+      config.RESEND_API_KEY &&
+      config.EMAIL_FROM)) &&
+  config.NODE_ENV === 'production' &&
+  (new URL(config.WEB_URL).protocol !== 'https:' ||
+    ['localhost', '127.0.0.1'].includes(new URL(config.WEB_URL).hostname))
+)
+  throw new Error('Production email requires a public HTTPS WEB_URL');

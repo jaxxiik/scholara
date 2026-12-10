@@ -48,3 +48,9 @@ services:
         value: '3'
       - key: CRAWLER_USER_AGENT
         value: ScholaraBot/1.0
+      - key: EMAIL_DELIVERY
+        value: auto
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false

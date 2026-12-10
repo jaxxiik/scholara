@@ -3,7 +3,8 @@ import { useState, useRef } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { CountryPicker } from './country-picker';
-import { CostFields, DocumentFields } from './structured-fields';
+import { DegreePicker } from './degree-picker';
+import { legacyApplicationDetails } from '@/lib/application-details';
 import {
   scholarshipInputSchema,
   inferEligibilityScope,
@@ -90,15 +91,13 @@ export function Editor({ initial, draft, role = 'ADMIN', aiDraftId }: Props) {
   const [excludedCountries, setExcludedCountries] = useState(
     start.excludedCountries ?? [],
   );
-  const [coveredItems, setCoveredItems] = useState<
-    ScholarshipInput['coveredItems']
-  >(start.coveredItems ?? []);
-  const [outOfPocketItems, setOutOfPocketItems] = useState<
-    ScholarshipInput['outOfPocketItems']
-  >(start.outOfPocketItems ?? []);
-  const [requiredDocuments, setRequiredDocuments] = useState<
-    ScholarshipInput['requiredDocuments']
-  >(start.requiredDocuments ?? []);
+  const [degrees, setDegrees] = useState<ScholarshipInput['degreeLevels']>(
+    defaults.degreeLevels ?? [],
+  );
+  const legacyDetails = legacyApplicationDetails(start);
+  const [applicationDetails, setApplicationDetails] = useState(
+    start.applicationDetails || legacyDetails,
+  );
   function text(
     name: keyof ScholarshipInput,
     label: string,
@@ -220,9 +219,18 @@ export function Editor({ initial, draft, role = 'ADMIN', aiDraftId }: Props) {
           ? []
           : eligibleCountries;
       raw.excludedCountries = excludedCountries;
-      raw.coveredItems = coveredItems;
-      raw.outOfPocketItems = outOfPocketItems;
-      raw.requiredDocuments = requiredDocuments;
+      raw.degreeLevels = degrees;
+      raw.applicationDetails = applicationDetails;
+      // Keep legacy structured facts only while their combined text is unchanged.
+      const unchangedLegacy =
+        applicationDetails === (start.applicationDetails || legacyDetails);
+      raw.coveredItems = unchangedLegacy ? (start.coveredItems ?? []) : [];
+      raw.outOfPocketItems = unchangedLegacy
+        ? (start.outOfPocketItems ?? [])
+        : [];
+      raw.requiredDocuments = unchangedLegacy
+        ? (start.requiredDocuments ?? [])
+        : [];
       for (const k of [
         'minGpa',
         'gpaScale',
@@ -395,38 +403,28 @@ export function Editor({ initial, draft, role = 'ADMIN', aiDraftId }: Props) {
           'TUITION_ONLY',
           'STIPEND_ONLY',
         ])}
-        <p className="muted">
-          Leave unknown amounts blank. Confirm all costs with the provider.
+        <label htmlFor="application-details">
+          Coverage, student costs &amp; application documents
+        </label>
+        <p id="application-details-help" className="muted">
+          Use this single box for what is covered, what students pay and the
+          documents they need. Add your own headings and line breaks. Write “Not
+          specified” when a fact is unknown.
         </p>
-        <div className="two">
-          <CostFields
-            label="What is covered"
-            items={coveredItems}
-            onChange={setCoveredItems}
-          />
-          <CostFields
-            label="What students pay"
-            items={outOfPocketItems}
-            onChange={setOutOfPocketItems}
-          />
-        </div>
+        <textarea
+          id="application-details"
+          name="applicationDetails"
+          rows={12}
+          maxLength={20000}
+          aria-describedby="application-details-help"
+          value={applicationDetails}
+          onChange={(e) => setApplicationDetails(e.target.value)}
+        />
       </fieldset>
       <fieldset>
         <legend>Eligibility</legend>
         <div className="two">
-          {select(
-            'degreeLevels',
-            'Degree levels',
-            [
-              'BACHELOR',
-              'MASTER',
-              'PHD',
-              'FELLOWSHIP',
-              'POSTDOC',
-              'INTERNSHIP',
-            ],
-            true,
-          )}
+          <DegreePicker value={degrees} onChange={setDegrees} />
           {list('fieldsOfStudy', 'Fields of study')}
           {select('englishRequirement', 'English requirement', [
             'REQUIRED',
@@ -529,10 +527,6 @@ export function Editor({ initial, draft, role = 'ADMIN', aiDraftId }: Props) {
         </label>
         {check('isRolling', 'Rolling applications (leave deadline empty)')}
         {text('officialUrl', 'Direct official application URL', 'url', true)}
-        <DocumentFields
-          items={requiredDocuments}
-          onChange={setRequiredDocuments}
-        />
       </fieldset>
 
       <fieldset>

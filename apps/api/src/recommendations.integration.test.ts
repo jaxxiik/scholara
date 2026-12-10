@@ -8,6 +8,10 @@ vi.mock('./db', async () => {
     throw Error('Isolated localhost database required');
   return { prisma: new PrismaClient({ datasources: { db: { url } } }) };
 });
+// Delivery and its shared DB lock are covered by the newsletter integration suite.
+vi.mock('./services/newsletter', () => ({
+  dispatchAfterPublication: vi.fn().mockResolvedValue(undefined),
+}));
 vi.mock('./services/revalidate', () => ({
   revalidate: vi.fn().mockResolvedValue(true),
 }));

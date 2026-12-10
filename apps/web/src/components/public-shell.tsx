@@ -1,3 +1,5 @@
+import { NewsletterPrompt } from './newsletter-prompt';
+import { NewsletterLink } from './newsletter-link';
 import { BrandLogo } from './brand-logo';
 import { footerCopy } from '@/content/site-copy';
 import { AssistantLauncher } from './assistant/launcher';
@@ -113,6 +115,7 @@ export function PublicFooter() {
           <nav aria-label="Support and legal">
             <h2>{footerCopy.legalHeading}</h2>
             <Link href="/faq">FAQs</Link>
+            <NewsletterLink />
             <Link href="/privacy">Privacy Policy</Link>
             <a href="/privacy#cookie-preferences" data-cookie-preferences>
               Cookie Preferences
@@ -137,6 +140,7 @@ export function PublicFooter() {
       </footer>
       <CookiePreferences />
       <AssistantLauncher />
+      <NewsletterPrompt />
       <Suspense fallback={null}>
         <PublicExperience />
       </Suspense>

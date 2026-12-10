@@ -8,6 +8,9 @@ vi.mock('../repositories/scholarships', () => ({
     remove: vi.fn(),
   },
 }));
+vi.mock('./newsletter', () => ({
+  dispatchAfterPublication: vi.fn().mockResolvedValue(undefined),
+}));
 vi.mock('./revalidate', () => ({
   revalidate: vi.fn().mockResolvedValue(true),
 }));
@@ -40,6 +43,10 @@ describe('publication service', () => {
   });
 
   it('sets publication time and deduplication key on publish', async () => {
+    vi.mocked(repo.create).mockResolvedValue({
+      ...input,
+      id: 'test-record',
+    } as never);
     await save(input);
     expect(repo.create).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -67,6 +74,10 @@ describe('publication service', () => {
     vi.mocked(repo.byId).mockResolvedValue({
       officialUrl: 'https://example.com/old',
       publishedAt: new Date(),
+    } as never);
+    vi.mocked(repo.update).mockResolvedValue({
+      ...input,
+      id: 'cadmin123',
     } as never);
     await save(input, 'cadmin123');
     expect(repo.update).toHaveBeenCalledWith(

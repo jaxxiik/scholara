@@ -85,56 +85,59 @@ enum ResourceType {
 }
 
 model Scholarship {
-  id                     String              @id @default(cuid())
-  slug                   String              @unique
+  id                     String                 @id @default(cuid())
+  slug                   String                 @unique
   title                  String
   providerName           String
   providerType           ProviderType
-  hostCountry            String              @db.Char(2)
+  hostCountry            String                 @db.Char(2)
   hostRegion             Region
   degreeLevels           DegreeLevel[]
   fieldsOfStudy          String[]
   fundingType            FundingType
   summary                String
   description            String
-  coveredItems           Json                @default("[]")
-  outOfPocketItems       Json                @default("[]")
-  englishRequirement     EnglishRequirement  @default(NOT_SPECIFIED)
+  applicationDetails     String                 @default("")
+  coveredItems           Json                   @default("[]")
+  outOfPocketItems       Json                   @default("[]")
+  englishRequirement     EnglishRequirement     @default(NOT_SPECIFIED)
   englishNotes           String?
   minGpa                 Float?
   gpaScale               Float?
   maxAge                 Int?
   minWorkExperienceYears Float?
-  openToAfricanStudents  Boolean             @default(false)
+  openToAfricanStudents  Boolean                @default(false)
   eligibleRegions        Region[]
-  eligibilityScope       EligibilityScope    @default(UNSPECIFIED)
+  eligibilityScope       EligibilityScope       @default(UNSPECIFIED)
   eligibleCountries      String[]
   excludedCountries      String[]
-  deadline               DateTime?           @db.Date
-  isRolling              Boolean             @default(false)
+  deadline               DateTime?              @db.Date
+  isRolling              Boolean                @default(false)
   officialUrl            String
   linkVerifiedAt         DateTime?
   linkCheckFailedAt      DateTime?
-  requiredDocuments      Json                @default("[]")
+  requiredDocuments      Json                   @default("[]")
   bannerImageUrl         String?
   tags                   String[]
-  status                 ScholarshipStatus   @default(DRAFT)
-  source                 ScholarshipSource   @default(MANUAL)
-  sourceUrl              String?             @unique
+  status                 ScholarshipStatus      @default(DRAFT)
+  source                 ScholarshipSource      @default(MANUAL)
+  sourceUrl              String?                @unique
   aiConfidence           Float?
   intakeYear             Int?
-  dedupeKey              String              @unique
-  isSample               Boolean             @default(false)
+  dedupeKey              String                 @unique
+  isSample               Boolean                @default(false)
   postedById             String?
   postedByName           String?
-  postedBy               AdminUser?          @relation(fields: [postedById], references: [id], onDelete: SetNull)
+  postedBy               AdminUser?             @relation(fields: [postedById], references: [id], onDelete: SetNull)
   publishedAt            DateTime?
-  createdAt              DateTime            @default(now())
-  updatedAt              DateTime            @updatedAt
+  createdAt              DateTime               @default(now())
+  updatedAt              DateTime               @updatedAt
   bookmarks              Bookmark[]
   checklists             ChecklistProgress[]
   alerts                 DeadlineAlertLog[]
   events                 ScholarshipEvent[]
+  newsletterPublication  NewsletterPublication?
+  newsletterDeliveries   NewsletterDelivery[]
 
   @@index([postedById, status])
   @@index([status, deadline])
@@ -324,4 +327,49 @@ model AiDraft {
   reviewedAt     DateTime?
 
   @@index([status, createdAt])
+}
+
+model NewsletterSubscriber {
+  id                    String               @id @default(cuid())
+  email                 String               @unique
+  name                  String
+  status                String               @default("PENDING")
+  confirmationHash      String?              @unique
+  confirmationExpiresAt DateTime?
+  lastRequestedAt       DateTime             @default(dbgenerated("(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')"))
+  confirmedAt           DateTime?
+  unsubscribeToken      String               @unique
+  createdAt             DateTime             @default(dbgenerated("(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')"))
+  deliveries            NewsletterDelivery[]
+
+  @@index([status, confirmedAt])
+}
+
+model NewsletterPublication {
+  scholarshipId String      @id
+  createdAt     DateTime    @default(dbgenerated("(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')"))
+  scholarship   Scholarship @relation(fields: [scholarshipId], references: [id], onDelete: Cascade)
+}
+
+model NewsletterDelivery {
+  id            String               @id @default(cuid())
+  key           String               @unique
+  subscriberId  String
+  scholarshipId String?
+  kind          String
+  subject       String?
+  html          String?
+  token         String?
+  createdAt     DateTime             @default(dbgenerated("(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')"))
+  sentAt        DateTime?
+  completedAs   String?
+  attempts      Int                  @default(0)
+  retryAt       DateTime             @default(dbgenerated("(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')"))
+  lastError     String?
+  subscriber    NewsletterSubscriber @relation(fields: [subscriberId], references: [id], onDelete: Cascade)
+  scholarship   Scholarship?         @relation(fields: [scholarshipId], references: [id], onDelete: Cascade)
+
+  @@index([sentAt, retryAt])
+  @@index([subscriberId])
+  @@index([scholarshipId])
 }

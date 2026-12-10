@@ -341,3 +341,49 @@ Gemini authentication and structured generation were verified with the configure
 The six user-supplied sources are registered and enabled: Bright Scholarship, MK Scholars, Full Scholarships, Fully Scholarships, Chevening and Scholarship Roar. Aggregators provide leads, not proof that their own URL is the official application portal. Robots/network/validation failures are recorded in run history. Two genuine private AI drafts were created in the first successful staged scan; none was automatically published.
 
 Use **Ingestion → Run discovery now** for local scans (Admin only, once/minute, database lock, two-minute network budget). For unattended six-hour scans, deploy the API to a publicly reachable host and configure the existing GitHub Actions workflow's SCHOLARA_API_URL, SCHOLARA_CRON_SECRET and SCHOLARA_JOBS_ENABLED. Local `pnpm dev` has no in-process scheduler and GitHub cannot reach your localhost. Hosted schedules were not enabled as part of this change.
+
+## Campus animation, simpler posting and scholarship email subscriptions — 10 December 2026
+
+The homepage now shows an eight-second looping 3D cartoon of two students walking toward a university immediately after the header. The actual GIF is in `apps/web/public/illustrations/campus-walk.gif`; modern browsers receive the smaller animated WebP, and reduced-motion users receive a still image. A Pause/Play button is included. The built-in image generator produced the artwork; the saved prompt and asset details are in [docs/campus-animation.md](docs/campus-animation.md).
+
+Admin and Editor forms now use independent degree checkboxes, **Select all levels** and **Clear levels**. All supported levels can be selected together. Coverage, student-paid costs and document instructions are written in **one combined text box**, with ordinary headings and line breaks. Existing records keep their structured cost lists and interactive checklists until edited. The editor converts those existing facts to readable text; unchanged legacy arrays are preserved, while edited combined notes replace stale arrays. The public detail and inquiry assistant display the combined notes without inventing structured costs or document requirements.
+
+The homepage always requests **eight results per page**, even when a URL supplies another limit. Numbered pages and See more preserve active filters. The main `/scholarships` directory retains its existing page size.
+
+### Apply the additive migration
+
+```sh
+pnpm db:generate
+pnpm db:deploy
+pnpm dev
+```
+
+Migration `20261210020000_newsletter_application_notes` adds `Scholarship.applicationDetails` and three private RLS-enabled newsletter tables: subscribers, publication markers and delivery outbox. Existing scholarships and accounts are preserved. Runtime database access remains Prisma-only. A SECURITY INVOKER trigger atomically queues notifications on a new publication across manual, bulk moderation and AI approval paths. Already-published edits do not send alerts, and a unique publication marker prevents later republishing from duplicating them. Samples, expired posts and drafts never generate notifications. Explicit UTC defaults prevent timezone-dependent queue delays. Apply the migration before restarting this version. It has been tested on disposable native PostgreSQL; applying it to the connected Supabase database awaits user approval after automatic approval review rejected the remote mutation. No reseed is needed.
+
+### Local subscription preview — no real email keys needed
+
+After 60 seconds of visible public browsing, a small subscription dialog asks for full name, email and explicit permission to receive new scholarship posts. Elapsed time survives public-page navigation in the current tab. Background-tab time is excluded; existing dialogs are not interrupted. Dismissal suppresses the invitation for seven days. The footer’s **Scholarship emails** button reopens it at any time. Browser storage contains timing/preferences only, never the entered name or email.
+
+In `apps/api/.env`:
+
+```dotenv
+EMAIL_DELIVERY=auto
+# Leave these empty until deployment:
+RESEND_API_KEY=
+EMAIL_FROM=
+WEB_URL=http://localhost:3000
+```
+
+- `auto`: local development/test without both email settings uses the **dry-run provider**. The API console prints `DRY RUN — no email sent` with the recipient, subject and HTML, including a confirmation link. Open that link and click Confirm my subscription to activate the test subscriber. New real publications then print notification previews. Sample listings never trigger them. These preview logs deliberately contain the test contact and links; use synthetic addresses and keep logs private.
+- `dry-run`: explicitly force console previews. Nothing is sent externally. Completed preview deliveries are marked DRY_RUN and are not replayed when switching to Resend.
+- `resend`: require both `RESEND_API_KEY` and `EMAIL_FROM`; configuration fails clearly if either is missing.
+- `off`: disable new subscriptions and pause dispatch.
+- In production, `auto` without both settings disables subscriptions rather than logging visitor emails. Once both are configured, `auto` selects Resend. Use an email-only sender address on a verified domain and a public HTTPS `WEB_URL`. Restart the API after changing env settings. Keys remain API-only. Render env placeholders are included.
+
+Subscribers must confirm their email before receiving newly published posts. Confirmation expires after 24 hours; the form’s resend cooldown is 15 minutes. Every email has an unsubscribe link. Confirmation and unsubscribe pages are noindex and require an explicit POST button; merely opening an email link does not change subscription state. Names and scholarship text are escaped in email HTML, public endpoints are Origin-checked and rate-limited, and subscriber information is never exposed through public listing/event endpoints. No student accounts, bookmarks or deadline reminders were added.
+
+Publication requests immediately attempt a bounded delivery batch (up to 50 messages / roughly 45 seconds). Persistent queued failures retry with exponential backoff. A DB lease prevents overlapping dispatch workers, and unique keys plus frozen message payloads keep retries consistent with [Resend idempotency](https://resend.com/docs/dashboard/emails/idempotency-keys). Automatic retry stops after six failures or 23 hours, before the provider’s 24-hour deduplication window; failed rows remain available for operational review. Delivery cannot guarantee immediate inbox arrival during provider/network outages. Unsubscribed recipients and unpublished/expired/sample records are rechecked before each send. Subscribers receive only posts published after confirmation, with no old-post backfill.
+
+The separate `.github/workflows/newsletter.yml` retries the outbox every five minutes, gated by the existing `SCHOLARA_JOBS_ENABLED`, `SCHOLARA_API_URL` and `SCHOLARA_CRON_SECRET` settings. It wakes `/health` then POSTs `/api/v1/jobs/newsletter-dispatch` with `X-Cron-Secret`. No hosted schedule was enabled and there is no in-process cron. Locally, pending mail can be retried through that same secret-protected endpoint. Live Resend delivery remains unverified until a verified sender and deployment URL exist.
+
+Verification uses synthetic local accounts, disposable PostgreSQL, mocked provider requests and browser dry-run responses; no real keys are required. Current mobile cold-transfer measurements including the animation: homepage **422,527 B**; detail **268,873 B**, both under 500,000 B. `pnpm check:size` writes the exact report to ignored `artifacts/size-report.json`.

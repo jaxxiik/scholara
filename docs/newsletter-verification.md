@@ -1,0 +1,23 @@
+# Verification: simpler publishing and scholarship email previews
+
+Date: 10 December 2026. All database writes and email previews in this report used a disposable localhost PostgreSQL database and synthetic contacts. No live email, deployment or remote schema change was performed.
+
+## Story
+
+A visitor sees the campus animation and eight scholarship cards, subscribes after a minute, confirms their email and receives a new-publication notification; staff select multiple degree levels and write coverage, costs and document instructions in one field.
+
+| Boundary                        | Evidence                                                                                                                                                                                                                                                                  |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Animation                       | Built-in generated 3D cartoon; actual GIF and WebP contain 16 frames × 500 ms, loop=0 (forever); browser pause and reduced-motion still pass.                                                                                                                             |
+| Discovery                       | Browser verified eight results despite `limit=100`, numbered page 2, retained query parameters and working search/quick filters.                                                                                                                                          |
+| Editor → API → public detail    | Real Admin saved, published, edited and deleted a synthetic sample through the browser using all-level selection, deselecting one level and the combined notes field. Staff RBAC/first-password-change regressions pass.                                                  |
+| Timed invitation                | Browser clock verified no invitation at 59 seconds, invitation after 60 seconds, explicit checkbox consent, seven-day dismissal and manual reopening.                                                                                                                     |
+| Real browser → API → database   | Full-flow browser submitted a unique synthetic contact to the real local API; subscriber was PENDING until clicking the console email’s confirmation link and explicit confirmation button, then ACTIVE.                                                                  |
+| Publication → outbox → provider | Real local Admin API published a disposable fixture; dry-run provider printed exactly one notification. Updating it did not print another. All created full-flow fixtures were deleted afterwards.                                                                        |
+| Unsubscribe                     | Browser followed the notification’s unsubscribe link and clicked the explicit button; real database status became UNSUBSCRIBED. Integration tests verify queued and later messages are suppressed.                                                                        |
+| Safety and reliability          | Integration tests cover Origin/consent validation, hashed/one-time confirmation, sample/draft/expired exclusion, new-publication-only behavior, retry after outage with immutable payload despite editing, and unsubscribe. No browser page errors in the real full flow. |
+| Production readiness            | Resend request and provider selection are tested with mocked HTTP and no real keys. Live sender/domain/inbox delivery remains unverified by user choice. Hosted retry workflow is committed but gated, not enabled.                                                       |
+
+`pnpm lint`, `pnpm typecheck`, webpack production build and `pnpm check:size` pass. Vitest: **227 tests pass across 36 files**. Playwright: **34 checks pass**; four existing browser checks requiring additional expiry/fellowship/AI-review fixtures were skipped. Their existing database-level coverage still runs. Exact final cold-transfer sizes are written to ignored `artifacts/size-report.json`; both tested pages are below 500,000 bytes.
+
+Migration `apps/api/prisma/migrations/20261210020000_newsletter_application_notes/migration.sql` was applied and verified locally. The connected Supabase application was blocked by automatic approval review because it is a remote schema mutation; it awaits explicit user approval or the user running `pnpm db:deploy`. This does not affect the completed local implementation/test evidence above.

@@ -130,7 +130,7 @@ export async function askAssistant(
             ? 'Not specified'
             : item.englishRequirement.replaceAll('_', ' ').toLowerCase();
         answer.push(
-          `${item.title} — ${item.providerName}, ${countryName(item.hostCountry)}. English: ${english}.${item.englishNotes ? ' ' + item.englishNotes.slice(0, 500) : ''}\nWhat is covered: ${costs(item.coveredItems)}\nWhat you pay out-of-pocket: ${costs(item.outOfPocketItems)}\nConfirm current requirements and unknown costs on the official site linked from the listing.`,
+          `${item.title} — ${item.providerName}, ${countryName(item.hostCountry)}. English: ${english}.${item.englishNotes ? ' ' + item.englishNotes.slice(0, 500) : ''}\n${item.applicationDetails ? 'Coverage, costs & application documents: ' + item.applicationDetails.slice(0, 2000) : 'What is covered: ' + costs(item.coveredItems) + '\nWhat you pay out-of-pocket: ' + costs(item.outOfPocketItems)}\nConfirm current requirements and unknown costs on the official site linked from the listing.`,
         );
         sources.push({ title: item.title, href: '/scholarships/' + item.slug });
       }

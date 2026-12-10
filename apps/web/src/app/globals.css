@@ -2309,6 +2309,11 @@ a {
   padding: 0.4rem 0.6rem;
   background: var(--paper, #f6f7f2);
 }
+.application-details {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.8;
+}
 @media (max-width: 600px) {
   .campus-banner {
     flex-direction: column;
@@ -2320,4 +2325,25 @@ a {
   .animation-control {
     display: none;
   }
+}
+.newsletter-dialog {
+  max-width: 30rem;
+}
+.newsletter-dialog .stack {
+  margin-bottom: 1rem;
+}
+.newsletter-dialog label {
+  text-align: left;
+}
+.newsletter-link {
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  padding: 0;
+  text-align: left;
+  min-height: 2rem;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }

@@ -28,6 +28,7 @@ describe('scholarship validation', () => {
     { fundingType: 'FREE' },
     { degreeLevels: [] },
     { aiConfidence: 1.2 },
+    { applicationDetails: 'x'.repeat(20001) },
     { minGpa: 5, gpaScale: 4 },
     { minGpa: 3 },
     { maxAge: 3.2 },

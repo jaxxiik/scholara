@@ -111,31 +111,25 @@ test('admin can create, publish, edit, and delete a sample', async ({
     .getByLabel('Direct official application URL')
     .fill('https://example.com/fake');
   await page.getByLabel('Fictional sample').check();
-  const covered = page.getByRole('group', {
-    name: 'What is covered',
-    exact: true,
-  });
-  await covered
-    .getByRole('button', { name: '+ Add item to what is covered', exact: true })
+  await page
+    .getByRole('button', { name: 'Select all levels', exact: true })
     .click();
-  await covered.getByLabel('Item label').fill('Sample tuition coverage');
-  const costs = page.getByRole('group', {
-    name: 'What students pay',
+  const levels = page.getByRole('group', {
+    name: 'Degree levels',
     exact: true,
   });
-  await costs
-    .getByRole('button', {
-      name: '+ Add item to what students pay',
+  for (const checkbox of await levels.getByRole('checkbox').all())
+    await expect(checkbox).toBeChecked();
+  await levels
+    .getByRole('checkbox', { name: 'Internship', exact: true })
+    .uncheck();
+  await page
+    .getByLabel('Coverage, student costs & application documents', {
       exact: true,
     })
-    .click();
-  await costs.getByLabel('Item label').fill('Sample visa fee');
-  await costs.getByLabel('Amount (leave blank if unknown)').fill('125');
-  await costs.getByLabel('Currency').fill('USD');
-  await page
-    .getByRole('button', { name: '+ Add document', exact: true })
-    .click();
-  await page.getByLabel('Document name').fill('Sample transcript');
+    .fill(
+      'What is covered: Sample tuition coverage.\nWhat students pay: Sample visa fee — 125 USD.\nDocuments: Sample transcript (required).',
+    );
 
   await page.getByRole('button', { name: 'Save draft', exact: true }).click();
   await expect(page).toHaveURL(/\/admin\/scholarships\/c/);
@@ -170,25 +164,19 @@ test('admin can create, publish, edit, and delete a sample', async ({
   await expect(
     page.locator('p').filter({ hasText: 'Excluded countries:' }),
   ).toContainText('Canada');
-  await expect(
-    page.getByText('Sample visa fee', { exact: true }),
-  ).toBeVisible();
-  await expect(
-    page.getByText('Sample tuition coverage', { exact: true }),
-  ).toBeVisible();
-  await page
-    .getByRole('checkbox', {
-      name: 'Sample transcript (required)',
-      exact: true,
-    })
-    .check();
+  await expect(page.locator('.application-details')).toContainText(
+    'Sample visa fee — 125 USD',
+  );
+  await expect(page.locator('.application-details')).toContainText(
+    'Sample tuition coverage',
+  );
+  await expect(page.locator('.application-details')).toContainText(
+    'Sample transcript (required)',
+  );
   await page.reload();
-  await expect(
-    page.getByRole('checkbox', {
-      name: 'Sample transcript (required)',
-      exact: true,
-    }),
-  ).toBeChecked();
+  await expect(page.locator('.application-details')).toContainText(
+    'Sample transcript (required)',
+  );
 
   await page.goto('/admin/scholarships');
   await page.getByRole('link', { name: title }).click();

@@ -1,3 +1,4 @@
+import { dispatchAfterPublication } from './newsletter';
 import { recommendationRepository as repo } from '../repositories/recommendations';
 import { AppError } from '../errors';
 import { config } from '../config';
@@ -32,6 +33,7 @@ export const recommendationService = {
         409,
         'Another reviewer already handled this recommendation',
       );
+    if (approve) await dispatchAfterPublication();
     await revalidate();
     return result;
   },

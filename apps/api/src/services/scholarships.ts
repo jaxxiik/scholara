@@ -1,3 +1,4 @@
+import { dispatchAfterPublication } from './newsletter';
 import { dedupeKey } from '../utils/dedupe';
 import {
   deadlineState,
@@ -71,6 +72,8 @@ export async function save(
       ? await repo.updateOwned(id, actor.id, data)
       : await repo.update(id, data)
     : await repo.create(data);
+  if (item.status === 'PUBLISHED' && !item.isSample)
+    await dispatchAfterPublication();
   const cacheRefreshed = await revalidate();
   return { item, cacheRefreshed };
 }

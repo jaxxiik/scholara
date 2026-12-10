@@ -1,3 +1,4 @@
+import { dispatchAfterPublication } from './newsletter';
 import { publishingRepository as repo } from '../repositories/publishing';
 import { revalidate } from './revalidate';
 import { AppError } from '../errors';
@@ -13,6 +14,7 @@ export const publishingService = {
     const result = await repo.moderate(ids, approve);
     if (single && !result.count)
       throw new AppError(409, 'Item is no longer pending review');
+    if (approve) await dispatchAfterPublication();
     await revalidate();
     return result;
   },

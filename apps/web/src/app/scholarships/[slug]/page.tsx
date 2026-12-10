@@ -213,27 +213,39 @@ export default async function Detail({
             )}
           </div>
         </div>
-        <section className="card">
-          <h2>Financial Transparency Breakdown</h2>
-          <p className="muted">
-            Funding should never mean surprises. Unknown costs are not free
-            costs.
-          </p>
-          <div className="two">
-            <div className="cost-column">
-              <h3>What is covered</h3>
-              <Costs items={s.coveredItems} />
+        {s.applicationDetails ? (
+          <section className="card">
+            <h2>Coverage, costs &amp; application documents</h2>
+            <div className="application-details">{s.applicationDetails}</div>
+            <p className="muted">
+              Unknown facts are Not specified. Confirm current costs and
+              requirements on the official site.
+            </p>
+          </section>
+        ) : (
+          <section className="card">
+            <h2>Financial Transparency Breakdown</h2>
+            <p className="muted">
+              Funding should never mean surprises. Unknown costs are not free
+              costs.
+            </p>
+            <div className="two">
+              <div className="cost-column">
+                <h3>What is covered</h3>
+                <Costs items={s.coveredItems} />
+              </div>
+              <div className="cost-column out-of-pocket">
+                <h3>What you pay out-of-pocket</h3>
+                <Costs items={s.outOfPocketItems} />
+                <p className="muted">
+                  Check application fees, visa fees, flights and health
+                  insurance with the official provider, even if they are not
+                  listed.
+                </p>
+              </div>
             </div>
-            <div className="cost-column out-of-pocket">
-              <h3>What you pay out-of-pocket</h3>
-              <Costs items={s.outOfPocketItems} />
-              <p className="muted">
-                Check application fees, visa fees, flights and health insurance
-                with the official provider, even if they are not listed.
-              </p>
-            </div>
-          </div>
-        </section>
+          </section>
+        )}
         <section className="card">
           <h2>Eligibility snapshot</h2>
           {isWorldwide(s) && (
@@ -328,21 +340,23 @@ export default async function Detail({
             </Markdown>
           </div>
         </section>
-        <section className="card">
-          <h2>Your document checklist</h2>
-          {!s.requiredDocuments.length && (
-            <p className="notice">
-              Document requirements: Not specified. Check the official site.
-            </p>
-          )}
-          <Checklist
-            key={s.id}
-            id={s.id}
-            slug={s.slug}
-            track={!s.isSample}
-            documents={s.requiredDocuments}
-          />
-        </section>
+        {!s.applicationDetails && (
+          <section className="card">
+            <h2>Your document checklist</h2>
+            {!s.requiredDocuments.length && (
+              <p className="notice">
+                Document requirements: Not specified. Check the official site.
+              </p>
+            )}
+            <Checklist
+              key={s.id}
+              id={s.id}
+              slug={s.slug}
+              track={!s.isSample}
+              documents={s.requiredDocuments}
+            />
+          </section>
+        )}
         {also.length > 0 && (
           <section aria-label="Related scholarships">
             <h2>Related scholarships</h2>

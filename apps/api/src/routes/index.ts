@@ -1,3 +1,4 @@
+import * as newsletter from '../controllers/newsletter';
 import * as recommendations from '../controllers/recommendations';
 import { assistant } from '../controllers/assistant';
 import { Router } from 'express';
@@ -55,6 +56,15 @@ router.post(
   }),
   assistant,
 );
+const newsletterLimit = rateLimit({
+  windowMs: 15 * 60000,
+  limit: 8,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+});
+router.post('/newsletter/subscribe', newsletterLimit, newsletter.subscribe);
+router.post('/newsletter/confirm', newsletterLimit, newsletter.confirm);
+router.post('/newsletter/unsubscribe', newsletterLimit, newsletter.unsubscribe);
 router.get('/faqs', content.publicFaqs);
 router.post(
   '/inquiries',

@@ -12,7 +12,7 @@ export default function Privacy() {
     <InfoPage
       eyebrow="Privacy & your choices"
       title="Your next chapter. Your data."
-      intro="This policy explains the storage and information used by the current Scholara service. Last updated 6 December 2026."
+      intro="This policy explains the storage and information used by the current Scholara service. Last updated 10 December 2026."
     >
       <section>
         <h2>Who to contact</h2>
@@ -47,6 +47,27 @@ export default function Privacy() {
           consent data remain until you clear them or update your choice;
           preview dismissal lasts for the browser tab session. These features do
           not require optional analytics permission.
+        </p>
+      </section>
+      <section>
+        <h2>Scholarship email subscriptions</h2>
+        <p>
+          Subscribing is optional. We store your full name, email address,
+          consent request time and confirmation status to send newly published
+          scholarship posts. Confirm your email before notifications begin.
+          Every message includes an unsubscribe link. Unsubscribing suppresses
+          further messages; your contact and delivery records remain for
+          suppression and operational review until removed on request. This does
+          not create a student account.
+        </p>
+        <p>
+          Live email is delivered by Resend when configured. In explicitly
+          enabled local dry-run mode, no email is sent: the API console prints
+          the recipient, message and confirmation links for testing. Do not use
+          real visitor data in shared preview logs. Production without email
+          configuration disables new subscriptions. The subscription invitation
+          appears after one minute of visible browsing; only elapsed time and a
+          dismissal expiry are stored in your browser, never your name or email.
         </p>
       </section>
       <section id="cookie-preferences">

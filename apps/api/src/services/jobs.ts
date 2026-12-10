@@ -1,9 +1,11 @@
+import { dispatchNewsletter } from './newsletter';
 import { withJobLock } from './job-lock';
 import { ingest, verifyLinks } from './ingestion';
 import { AppError } from '../errors';
 export async function runJob(
-  job: 'ingest' | 'verify-links' | 'deadline-alerts',
+  job: 'ingest' | 'verify-links' | 'deadline-alerts' | 'newsletter-dispatch',
 ) {
+  if (job === 'newsletter-dispatch') return dispatchNewsletter();
   if (job === 'deadline-alerts')
     throw new AppError(501, 'Deadline emails are planned for Phase 4');
   return withJobLock(job, async () => {

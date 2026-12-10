@@ -1,3 +1,4 @@
+import { dispatchAfterPublication } from './newsletter';
 import {
   aiExtractionSchema,
   scholarshipFields,
@@ -59,6 +60,7 @@ export const aiDraftService = {
       row.sourceUrl,
       extraction.confidence,
     );
+    await dispatchAfterPublication();
     const cacheRefreshed = await revalidate();
     return { item, cacheRefreshed };
   },
