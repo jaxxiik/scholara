@@ -49,3 +49,59 @@ it('does not call a provider without keys or continue after cancellation', async
   ).rejects.toThrow();
   expect(call).not.toHaveBeenCalled();
 });
+it('writes conversational replies from supplied public evidence using the existing JSON provider', async () => {
+  config.LLM_PROVIDER = 'gemini';
+  config.GEMINI_API_KEY = 'synthetic';
+  const reply = {
+    answer: ['Apply through the official portal linked below the listing.'],
+    sourceIds: ['G1'],
+  };
+  const call = vi
+    .spyOn(JsonLlmProvider.prototype, 'structured')
+    .mockResolvedValue(reply);
+  const evidence = [
+    {
+      id: 'G1',
+      title: 'Find Scholarships',
+      href: '/scholarships',
+      text: 'Official portal link is below the details.',
+    },
+  ];
+  expect(
+    await assistantProvider.compose(
+      { message: 'Where do I apply?', previousQuestions: [] },
+      evidence,
+      new AbortController().signal,
+    ),
+  ).toEqual(reply);
+  expect(call.mock.calls[0][2]).toContain('ONLY the supplied public evidence');
+  expect(JSON.parse(call.mock.calls[0][3])).toEqual({
+    question: 'Where do I apply?',
+    previousQuestions: [],
+    evidence,
+  });
+});
+it('retries a temporary provider outage once before switching providers', async () => {
+  config.LLM_PROVIDER = 'gemini';
+  config.GEMINI_API_KEY = 'synthetic';
+  const reply = { answer: ['Check the official portal.'], sourceIds: ['G1'] };
+  const call = vi
+    .spyOn(JsonLlmProvider.prototype, 'structured')
+    .mockRejectedValueOnce(new Error('AI provider request failed (503)'))
+    .mockResolvedValueOnce(reply);
+  expect(
+    await assistantProvider.compose(
+      { message: 'Where do I apply?', previousQuestions: [] },
+      [
+        {
+          id: 'G1',
+          title: 'Find Scholarships',
+          href: '/scholarships',
+          text: 'Use the official portal.',
+        },
+      ],
+      new AbortController().signal,
+    ),
+  ).toEqual(reply);
+  expect(call).toHaveBeenCalledTimes(2);
+});

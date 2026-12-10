@@ -108,16 +108,19 @@ export default function Privacy() {
           the service. Staff AI extraction sends the supplied scholarship source
           text and source URL to the configured Google Gemini or Groq service.
           The optional Ask Scholara AI assistant sends your current question and
-          up to three previous questions to the configured Google Gemini or Groq
-          service to interpret search criteria. Scholarship records and FAQs
-          supply the displayed answers; staff accounts and private inquiries are
-          never assistant context. Chats remain in page memory, are not saved by
-          Scholara, and disappear when closed or refreshed. Provider retention
-          is governed by the selected provider’s policies. Do not submit
-          personal details, passwords or documents. Official scholarship portals
-          and WhatsApp are separate services with their own privacy practices;
-          their policies apply when you follow those links. No advertising or
-          social tracking scripts are currently loaded by Scholara.
+          up to three previous questions, selected public scholarship
+          references, bounded published scholarship details, public site
+          guidance and relevant published FAQs to the configured Google Gemini
+          or Groq service to interpret searches and write conversational
+          answers. Scholarship records and FAQs supply the displayed answers;
+          staff accounts and private inquiries are never assistant context.
+          Chats remain in page memory, are not saved by Scholara, and disappear
+          when closed or refreshed. Provider retention is governed by the
+          selected provider’s policies. Do not submit personal details,
+          passwords or documents. Official scholarship portals and WhatsApp are
+          separate services with their own privacy practices; their policies
+          apply when you follow those links. No advertising or social tracking
+          scripts are currently loaded by Scholara.
         </p>
       </section>
       <section>

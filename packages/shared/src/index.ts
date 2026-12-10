@@ -630,6 +630,15 @@ export type FaqEntry = z.infer<typeof faqInputSchema> & { id: string };
 export const assistantRequestSchema = z
   .object({
     message: z.string().trim().min(1).max(800),
+    previousScholarshipSlugs: z
+      .array(
+        z
+          .string()
+          .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+          .max(200),
+      )
+      .max(3)
+      .optional(),
     previousQuestions: z
       .array(z.string().trim().min(1).max(800))
       .max(3)
@@ -646,6 +655,12 @@ export const assistantPlanSchema = z
       'FAQ',
       'OTHER',
     ]),
+    unhandledCriteria: z
+      .array(z.string().trim().min(1).max(120))
+      .max(5)
+      .nullable()
+      .optional(),
+    selectedResult: z.number().int().min(1).max(3).nullable().optional(),
     q: z.string().trim().max(100).nullable(),
     hostCountry: isoCountry.nullable(),
     eligibleCountry: isoCountry.nullable(),
@@ -668,7 +683,7 @@ export type AssistantPlan = z.infer<typeof assistantPlanSchema>;
 export type AssistantRequest = z.infer<typeof assistantRequestSchema>;
 export const assistantResponseSchema = z
   .object({
-    mode: z.enum(['AI', 'BASIC']),
+    mode: z.enum(['AI', 'BASIC', 'GUIDE']),
     answer: z.array(z.string().max(5000)).min(1).max(8),
     sources: z
       .array(
@@ -679,7 +694,7 @@ export const assistantResponseSchema = z
               .string()
               .max(1200)
               .regex(
-                /^\/(?:scholarships(?:[/?][a-zA-Z0-9%?=&+._~-]*)?|faq|how-we-verify|contact)$/,
+                /^\/(?:scholarships(?:[/?][a-zA-Z0-9%?=&+._~-]*)?|faq|how-we-verify|contact|about|privacy)$/,
               ),
           })
           .strict(),
@@ -769,3 +784,27 @@ export const newsletterSubscribeSchema = z
 export const newsletterTokenSchema = z
   .object({ token: z.string().regex(/^[a-f0-9]{64}$/) })
   .strict();
+
+export const assistantReplySchema = z
+  .object({
+    answer: z
+      .array(
+        z
+          .string()
+          .trim()
+          .min(1)
+          .max(3500)
+          .refine(
+            (v) => !/https?:\/\/|www\./i.test(v),
+            'Use source references instead of URLs',
+          ),
+      )
+      .min(1)
+      .max(6),
+    sourceIds: z
+      .array(z.string().regex(/^[A-Z][0-9]{1,2}$/))
+      .min(1)
+      .max(5),
+  })
+  .strict();
+export type AssistantReply = z.infer<typeof assistantReplySchema>;

@@ -96,7 +96,17 @@ describe.runIf(!!process.env.TEST_DATABASE_URL)(
       ]);
       expect(result[0]).not.toHaveProperty('postedByName');
       expect(result[0]).not.toHaveProperty('postedById');
-      expect(result[0]).not.toHaveProperty('description');
+      expect(result[0]).toHaveProperty('description');
+      expect(await repo.count(filterSchema.parse({ q: prefix }))).toBe(3);
+      expect(await repo.search(filterSchema.parse({}), prefix + '-2')).toEqual(
+        [],
+      );
+      expect(await repo.search(filterSchema.parse({}), prefix + '-3')).toEqual(
+        [],
+      );
+      expect(await repo.search(filterSchema.parse({}), prefix + '-1')).toEqual(
+        [],
+      );
     });
     it('selects only published FAQ text, without staff or inquiry context', async () => {
       const faqs = (await repo.faqs()).filter((f) =>

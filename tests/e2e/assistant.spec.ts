@@ -46,6 +46,7 @@ test('assistant opens accessibly, uses starters, shows grounded sources and clea
   expect(questions[0]).toEqual({
     message: 'Show scholarships open worldwide',
     previousQuestions: [],
+    previousScholarshipSlugs: [],
   });
   await expect(
     dialog.getByRole('link', { name: 'Open these search filters' }),
@@ -59,6 +60,7 @@ test('assistant opens accessibly, uses starters, shows grounded sources and clea
   expect(questions[1]).toEqual({
     message: 'And without IELTS?',
     previousQuestions: ['Show scholarships open worldwide'],
+    previousScholarshipSlugs: [],
   });
   await dialog.getByRole('button', { name: 'Clear conversation' }).click();
   await expect(dialog.locator('.assistant-turn')).toHaveCount(0);
@@ -132,4 +134,117 @@ test('assistant starter uses the live published FAQ API even without provider ke
   await expect(
     dialog.getByRole('link', { name: 'Published FAQs', exact: true }),
   ).toHaveAttribute('href', '/faq');
+});
+test('assistant greets naturally and preserves listing references for a follow-up', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page
+    .getByRole('button', { name: 'Essential Only', exact: true })
+    .click();
+  await page.getByRole('button', { name: 'Ask Scholara AI' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Ask Scholara AI' });
+  await dialog.getByLabel('Your question').fill('hello');
+  await dialog.getByRole('button', { name: 'Send question' }).click();
+  await expect(dialog.getByRole('log')).toContainText('Hi!');
+  await expect(dialog.getByRole('log')).toContainText('Scholara guide');
+  const requests: unknown[] = [];
+  await page.route('**/api/v1/assistant', async (route) => {
+    requests.push(route.request().postDataJSON());
+    await route.fulfill({
+      json: {
+        mode: 'AI',
+        answer: [
+          requests.length === 1
+            ? 'Here is a current award.'
+            : 'Its document requirements are Not specified. Check the official portal.',
+        ],
+        sources: [
+          {
+            title: 'Synthetic test award',
+            href: '/scholarships/synthetic-chat-award',
+          },
+        ],
+      },
+    });
+  });
+  await dialog.getByLabel('Your question').fill('Show current scholarships');
+  await dialog.getByRole('button', { name: 'Send question' }).click();
+  await expect(dialog.getByRole('log')).toContainText(
+    'Here is a current award',
+  );
+  await dialog
+    .getByLabel('Your question')
+    .fill('What documents does the first one need?');
+  await dialog.getByRole('button', { name: 'Send question' }).click();
+  await expect(dialog.getByRole('log')).toContainText(
+    'document requirements are Not specified',
+  );
+  expect(requests[1]).toMatchObject({
+    previousScholarshipSlugs: ['synthetic-chat-award'],
+  });
+});
+test('official portal button follows all scholarship information', async ({
+  page,
+  request,
+}) => {
+  const response = await request.get('/api/v1/scholarships?limit=100');
+  const listings = (await response.json()) as {
+    items: { slug: string; isSample: boolean }[];
+  };
+  const listing = listings.items.find((s) => !s.isSample);
+  test.skip(!listing, 'A published non-sample fixture is required.');
+  await page.goto('/scholarships/' + listing!.slug);
+  const portal = page.getByRole('region', {
+    name: 'Official scholarship portal',
+  });
+  await expect(
+    portal.getByRole('link', { name: 'Visit the official site' }),
+  ).toBeVisible();
+  expect(
+    await portal.evaluate(
+      (el) =>
+        [...el.parentElement!.children]
+          .filter((child) => child.tagName !== 'SCRIPT')
+          .at(-1) === el,
+    ),
+  ).toBe(true);
+  await expect(page.locator('.detail-header [data-official-link]')).toHaveCount(
+    0,
+  );
+  await expect(portal.getByRole('link')).toHaveAttribute(
+    'rel',
+    'noopener noreferrer nofollow',
+  );
+  let question: unknown;
+  await page.route('**/api/v1/assistant', async (route) => {
+    question = route.request().postDataJSON();
+    await route.fulfill({
+      json: {
+        mode: 'BASIC',
+        answer: [
+          'Application documents: Not specified. Check the official site.',
+        ],
+        sources: [
+          {
+            title: 'Current scholarship',
+            href: '/scholarships/' + listing!.slug,
+          },
+        ],
+      },
+    });
+  });
+  await page
+    .getByRole('button', { name: 'Essential Only', exact: true })
+    .click();
+  await page.getByRole('button', { name: 'Ask Scholara AI' }).click();
+  const chat = page.getByRole('dialog', { name: 'Ask Scholara AI' });
+  await chat
+    .getByLabel('Your question')
+    .fill('What documents does this scholarship need?');
+  await chat.getByRole('button', { name: 'Send question' }).click();
+  await expect(chat.getByRole('log')).toContainText(
+    'Application documents: Not specified',
+  );
+  expect(question).toMatchObject({ previousScholarshipSlugs: [listing!.slug] });
 });

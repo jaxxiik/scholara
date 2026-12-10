@@ -34,6 +34,24 @@ export default function AssistantDrawer({ onClose }: { onClose: () => void }) {
     controller.current = abort;
     setPending(text);
     setError('');
+    const previousSlugs = [...turns]
+      .reverse()
+      .find((turn) =>
+        turn.response.sources.some((s) =>
+          /^\/scholarships\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s.href),
+        ),
+      )
+      ?.response.sources.flatMap((s) =>
+        /^\/scholarships\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s.href)
+          ? [s.href.slice('/scholarships/'.length)]
+          : [],
+      )
+      .slice(0, 3);
+    const currentSlug = window.location.pathname.match(
+      /^\/scholarships\/([a-z0-9]+(?:-[a-z0-9]+)*)$/,
+    )?.[1];
+    const pageSlugs =
+      currentSlug && currentSlug !== 'africa' ? [currentSlug] : [];
     try {
       const response = await fetch('/api/v1/assistant', {
         method: 'POST',
@@ -42,8 +60,9 @@ export default function AssistantDrawer({ onClose }: { onClose: () => void }) {
         body: JSON.stringify({
           message: text,
           previousQuestions: turns.slice(-3).map((t) => t.question),
+          previousScholarshipSlugs: previousSlugs ?? pageSlugs,
         }),
-        signal: AbortSignal.any([abort.signal, AbortSignal.timeout(25000)]),
+        signal: AbortSignal.any([abort.signal, AbortSignal.timeout(40000)]),
       });
       if (!response.ok)
         throw new Error(
@@ -129,12 +148,15 @@ export default function AssistantDrawer({ onClose }: { onClose: () => void }) {
                 <span className="assistant-speaker">Scholara</span>
                 {turn.response.mode === 'AI' && (
                   <p className="assistant-mode">
-                    AI connected · grounded in published listings and FAQs
+                    AI answer · based on current listings and site guidance
                   </p>
+                )}
+                {turn.response.mode === 'GUIDE' && (
+                  <p className="assistant-mode">Scholara guide</p>
                 )}
                 {turn.response.mode === 'BASIC' && (
                   <p className="assistant-mode">
-                    Basic mode · AI interpretation unavailable
+                    Basic mode · AI replies temporarily unavailable
                   </p>
                 )}
                 {turn.response.answer.map((line, i) => (
@@ -153,7 +175,7 @@ export default function AssistantDrawer({ onClose }: { onClose: () => void }) {
           {pending && (
             <p role="status" className="assistant-thinking">
               <span className="loading-spinner" aria-hidden="true" />
-              Checking published information…
+              Finding information and writing a reply…
             </p>
           )}
           <div ref={bottom} />

@@ -5,10 +5,10 @@ import {
   assistantResponseSchema,
 } from '@scholara/shared';
 vi.mock('../repositories/assistant', () => ({
-  assistantRepository: { search: vi.fn(), faqs: vi.fn() },
+  assistantRepository: { search: vi.fn(), faqs: vi.fn(), count: vi.fn() },
 }));
 vi.mock('../providers/assistant', () => ({
-  assistantProvider: { interpret: vi.fn() },
+  assistantProvider: { interpret: vi.fn(), compose: vi.fn() },
 }));
 import { assistantRepository as repo } from '../repositories/assistant';
 import { assistantProvider as provider } from '../providers/assistant';
@@ -28,6 +28,10 @@ beforeEach(() => {
   vi.resetAllMocks();
   vi.mocked(repo.search).mockResolvedValue([]);
   vi.mocked(repo.faqs).mockResolvedValue([]);
+  vi.mocked(repo.count).mockResolvedValue(0);
+  vi.mocked(provider.compose).mockRejectedValue(
+    new Error('offline test fallback'),
+  );
 });
 describe('grounded public assistant', () => {
   it('validates bounded questions and rejects client roles, context and external source URLs', () => {
@@ -203,6 +207,159 @@ describe('grounded public assistant', () => {
     await Promise.all([a, b]);
     await expect(
       askAssistant({ message: 'd', previousQuestions: [] }),
-    ).resolves.toHaveProperty('mode', 'AI');
+    ).resolves.toHaveProperty('mode', 'BASIC');
   });
+});
+
+describe('conversational grounded replies', () => {
+  it('greets naturally without pretending that a model was contacted', async () => {
+    const response = await askAssistant({
+      message: 'hello',
+      previousQuestions: [],
+    });
+    expect(response.mode).toBe('GUIDE');
+    expect(response.answer.join(' ')).toContain('Hi!');
+    expect(provider.interpret).not.toHaveBeenCalled();
+    expect(provider.compose).not.toHaveBeenCalled();
+  });
+  it('generates an answer to the actual question using current site guidance and approved references', async () => {
+    vi.mocked(provider.interpret).mockResolvedValue(plan({ intent: 'USAGE' }));
+    vi.mocked(provider.compose).mockResolvedValue({
+      answer: [
+        'Use the country and degree filters together. You can share the resulting URL.',
+      ],
+      sourceIds: ['G1'],
+    });
+    const response = await askAssistant({
+      message: 'How can I search for a master’s degree in Germany?',
+      previousQuestions: [],
+    });
+    expect(response.mode).toBe('AI');
+    expect(response.answer[0]).toContain('share');
+    expect(response.sources).toEqual([
+      { title: 'Find Scholarships', href: '/scholarships' },
+    ]);
+    expect(provider.compose).toHaveBeenCalledWith(
+      expect.objectContaining({ message: expect.stringContaining('Germany') }),
+      expect.arrayContaining([
+        expect.objectContaining({
+          id: 'G1',
+          text: expect.stringContaining('below all scholarship information'),
+        }),
+      ]),
+      expect.any(AbortSignal),
+    );
+  });
+  it('re-reads an earlier selected scholarship, never trusts browser-supplied facts', async () => {
+    vi.mocked(provider.interpret).mockResolvedValue(
+      plan({ intent: 'SEARCH', selectedResult: 2 }),
+    );
+    vi.mocked(repo.search).mockResolvedValue([
+      {
+        slug: 'second-award',
+        title: 'Second award',
+        providerName: 'Test Provider',
+        hostCountry: 'DE',
+        englishRequirement: 'NOT_SPECIFIED',
+        englishNotes: null,
+        coveredItems: [],
+        outOfPocketItems: [],
+        requiredDocuments: [],
+        deadline: null,
+      },
+    ]);
+    vi.mocked(provider.compose).mockResolvedValue({
+      answer: [
+        'The deadline is Not specified. Check the official portal linked from the listing.',
+      ],
+      sourceIds: ['L1'],
+    });
+    const response = await askAssistant({
+      message: 'What is the deadline for the second one?',
+      previousQuestions: ['Show scholarships'],
+      previousScholarshipSlugs: ['first-award', 'second-award'],
+    });
+    expect(repo.search).toHaveBeenCalledWith(
+      expect.objectContaining({ page: 1 }),
+      'second-award',
+    );
+    expect(response.sources).toEqual([
+      { title: 'Second award', href: '/scholarships/second-award' },
+    ]);
+    expect(response.answer[0]).toContain('Not specified');
+  });
+  it('rejects invented citations and falls back to recorded facts visibly', async () => {
+    vi.mocked(provider.interpret).mockResolvedValue(plan({ intent: 'USAGE' }));
+    vi.mocked(provider.compose).mockResolvedValue({
+      answer: ['Invented answer'],
+      sourceIds: ['L99'],
+    });
+    const response = await askAssistant({
+      message: 'How does the site work?',
+      previousQuestions: [],
+    });
+    expect(response.mode).toBe('BASIC');
+    expect(response.answer.join(' ')).not.toContain('Invented');
+    expect(
+      assistantRequestSchema.safeParse({
+        message: 'private record',
+        previousScholarshipSlugs: ['https://private.invalid'],
+      }).success,
+    ).toBe(false);
+  });
+});
+
+it('asks for clarification instead of dropping unsupported recommendation requirements', async () => {
+  vi.mocked(provider.interpret).mockResolvedValue(
+    plan({ unhandledCriteria: ['GPA below 2.0'], intent: 'SEARCH' }),
+  );
+  const response = await askAssistant({
+    message: 'Scholarships that accept GPA below 2.0',
+    previousQuestions: [],
+  });
+  expect(response.mode).toBe('GUIDE');
+  expect(response.answer[0]).toContain('GPA below 2.0');
+  expect(repo.search).not.toHaveBeenCalled();
+});
+it('answers a specific document/English follow-up from fresh records when the provider is temporarily unavailable', async () => {
+  vi.mocked(provider.interpret).mockRejectedValue(
+    new Error('temporary outage'),
+  );
+  vi.mocked(repo.search).mockResolvedValue([
+    {
+      slug: 'prior-award',
+      title: 'Prior award',
+      providerName: 'Provider',
+      hostCountry: 'DE',
+      englishRequirement: 'REQUIRED',
+      englishNotes: null,
+      requiredDocuments: [{ key: 'cv', label: 'CV', required: true }],
+      coveredItems: [],
+      outOfPocketItems: [],
+    },
+  ]);
+  const response = await askAssistant({
+    message: 'What documents and English requirements does the first one have?',
+    previousQuestions: ['Show current scholarships'],
+    previousScholarshipSlugs: ['prior-award'],
+  });
+  expect(response.mode).toBe('BASIC');
+  expect(repo.search).toHaveBeenCalledWith(expect.anything(), 'prior-award');
+  expect(response.answer.join(' ')).toContain('CV (required)');
+  expect(response.answer.join(' ')).toContain('English requirement: required');
+});
+it('keeps common site guidance useful and honestly labelled during a provider outage', async () => {
+  vi.mocked(provider.interpret).mockRejectedValue(
+    new Error('temporary outage'),
+  );
+  const response = await askAssistant({
+    message: 'How does Scholara work?',
+    previousQuestions: [],
+  });
+  expect(response.mode).toBe('BASIC');
+  expect(response.answer.join(' ')).toContain(
+    'official-site button is below all the information',
+  );
+  expect(provider.compose).not.toHaveBeenCalled();
+  expect(repo.search).not.toHaveBeenCalled();
 });
