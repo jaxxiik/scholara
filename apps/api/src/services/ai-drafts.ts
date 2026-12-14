@@ -1,6 +1,7 @@
 import { dispatchAfterPublication } from './newsletter';
 import {
   aiExtractionSchema,
+  z,
   scholarshipFields,
   type AiDraftView,
   type ScholarshipInput,
@@ -12,10 +13,22 @@ import { AppError } from '../errors';
 import { revalidate } from './revalidate';
 import { assertStoredBanner } from './recommendations';
 import { publicUrl } from './safe-fetch';
+// Persisted drafts created before combined notes existed keep that new fact
+// explicitly unknown. New provider output still uses the unchanged strict schema.
+function storedExtraction(value: unknown) {
+  const record = z
+    .object({ facts: z.record(z.unknown()) })
+    .passthrough()
+    .parse(value);
+  return aiExtractionSchema.parse({
+    ...record,
+    facts: { applicationDetails: null, ...record.facts },
+  });
+}
 function view(
   row: NonNullable<Awaited<ReturnType<typeof repo.byId>>>,
 ): AiDraftView {
-  const extraction = aiExtractionSchema.parse(row.extraction);
+  const extraction = storedExtraction(row.extraction);
   return {
     id: row.id,
     sourceUrl: row.sourceUrl,
@@ -52,7 +65,7 @@ export const aiDraftService = {
       throw new AppError(409, 'Another reviewer already handled this draft');
     publicUrl(input.officialUrl);
     if (input.bannerImageUrl) assertStoredBanner(input.bannerImageUrl);
-    const extraction = aiExtractionSchema.parse(row.extraction);
+    const extraction = storedExtraction(row.extraction);
     const item = await repo.approve(
       id,
       input,

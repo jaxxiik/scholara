@@ -1,15 +1,21 @@
 import { prisma } from '../db';
+import { Prisma } from '@prisma/client';
+import { readRecord, type ScholarshipRow } from './scholarships';
 export const recommendationRepository = {
-  pending: () =>
-    prisma.scholarship.findMany({
-      where: { source: 'AI_PIPELINE', status: 'PENDING_REVIEW' },
-      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
-      take: 100,
-    }),
-  byId: (id: string) =>
-    prisma.scholarship.findFirst({
-      where: { id, source: 'AI_PIPELINE', status: 'PENDING_REVIEW' },
-    }),
+  async pending() {
+    const rows = await prisma.$queryRaw<ScholarshipRow[]>(Prisma.sql`
+      SELECT s.* FROM "Scholarship" s
+      WHERE s."source"='AI_PIPELINE'::"ScholarshipSource" AND s."status"='PENDING_REVIEW'::"ScholarshipStatus"
+      ORDER BY s."createdAt" ASC, s.id ASC LIMIT 100`);
+    return rows.map(readRecord);
+  },
+  async byId(id: string) {
+    const rows = await prisma.$queryRaw<ScholarshipRow[]>(Prisma.sql`
+      SELECT s.* FROM "Scholarship" s
+      WHERE s.id=${id} AND s."source"='AI_PIPELINE'::"ScholarshipSource" AND s."status"='PENDING_REVIEW'::"ScholarshipStatus"
+      LIMIT 1`);
+    return rows[0] ? readRecord(rows[0]) : null;
+  },
   moderate: (id: string, approve: boolean) =>
     prisma.scholarship.updateMany({
       where: { id, source: 'AI_PIPELINE', status: 'PENDING_REVIEW' },

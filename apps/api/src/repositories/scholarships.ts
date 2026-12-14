@@ -4,10 +4,10 @@ import { prisma } from '../db';
 import { utcDay, type ScholarshipFilters } from '@scholara/shared';
 // Read actual row columns, as the discovery query does. This keeps public reads
 // compatible while the additive application-details migration awaits deployment.
-type ScholarshipRow = Omit<Scholarship, 'applicationDetails'> & {
+export type ScholarshipRow = Omit<Scholarship, 'applicationDetails'> & {
   applicationDetails?: string;
 };
-function readRecord(row: ScholarshipRow): Scholarship {
+export function readRecord(row: ScholarshipRow): Scholarship {
   return { ...row, applicationDetails: row.applicationDetails ?? '' };
 }
 async function findRecord(where: Prisma.Sql) {

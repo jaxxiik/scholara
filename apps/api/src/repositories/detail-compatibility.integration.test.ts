@@ -20,6 +20,8 @@ import { prisma } from '../db';
 import { createApp } from '../app';
 import { scholarshipRepository as repo } from './scholarships';
 import { assistantRepository } from './assistant';
+import { recommendationRepository } from './recommendations';
+import { signAdmin } from '../services/auth';
 import { scholarshipInputSchema, filterSchema } from '@scholara/shared';
 const prefix = 'sample-detail-compat-' + Date.now(),
   app = createApp();
@@ -36,6 +38,9 @@ describe.runIf(!!process.env.LEGACY_DETAILS_DATABASE_URL)(
         ['draft', 'DE', 'MASTER', 'DRAFT', true, false],
         ['expired', 'DE', 'MASTER', 'PUBLISHED', true, true],
         ['other-sample-status', 'DE', 'MASTER', 'PUBLISHED', false, false],
+        ['ai-pending', 'DE', 'MASTER', 'PENDING_REVIEW', true, false],
+        ['manual-pending', 'DE', 'MASTER', 'PENDING_REVIEW', true, false],
+        ['ai-archived', 'DE', 'MASTER', 'ARCHIVED', true, false],
       ] as const) {
         const input = scholarshipInputSchema.parse({
           slug: prefix + '-' + suffix,
@@ -51,6 +56,7 @@ describe.runIf(!!process.env.LEGACY_DETAILS_DATABASE_URL)(
           description:
             'Disposable local test record. Not an actual application opportunity.',
           officialUrl: 'https://example.invalid/test',
+          source: suffix.startsWith('ai-') ? 'AI_PIPELINE' : 'MANUAL',
           status,
           isSample: sample,
           applicationDetails:
@@ -117,6 +123,39 @@ describe.runIf(!!process.env.LEGACY_DETAILS_DATABASE_URL)(
         )
         .expect(400);
       expect(await repo.bySlug("x'; DROP TABLE Scholarship;--")).toBeNull();
+    });
+    it('loads the shared AI recommendation queue without the new column and keeps source/status/auth guards', async () => {
+      const rows = await recommendationRepository.pending();
+      expect(rows.map((row) => row.slug)).toEqual([prefix + '-ai-pending']);
+      expect(rows[0].applicationDetails).toBe('');
+      expect((await recommendationRepository.byId(rows[0].id))?.id).toBe(
+        rows[0].id,
+      );
+      const manual = await repo.bySlug(prefix + '-manual-pending');
+      const archived = await repo.bySlug(prefix + '-ai-archived');
+      expect(await recommendationRepository.byId(manual!.id)).toBeNull();
+      expect(await recommendationRepository.byId(archived!.id)).toBeNull();
+      await request(app).get('/api/v1/admin/recommendations').expect(401);
+      for (const role of ['ADMIN', 'EDITOR'] as const) {
+        const actor = await prisma.adminUser.create({
+          data: {
+            email: prefix + '-' + role + '@example.invalid',
+            passwordHash: 'unused-test-only',
+            role,
+          },
+        });
+        try {
+          const response = await request(app)
+            .get('/api/v1/admin/recommendations')
+            .set('Cookie', 'scholara_admin=' + signAdmin(actor.id))
+            .expect(200);
+          expect(
+            response.body.map((row: { slug: string }) => row.slug),
+          ).toEqual([prefix + '-ai-pending']);
+        } finally {
+          await prisma.adminUser.delete({ where: { id: actor.id } });
+        }
+      }
     });
     it('preserves combined notes once the migration is applied', async () => {
       await prisma.$executeRaw`ALTER TABLE "Scholarship" ADD COLUMN "applicationDetails" TEXT NOT NULL DEFAULT ''`;
