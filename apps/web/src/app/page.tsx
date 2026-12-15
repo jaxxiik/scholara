@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { GraduationCap } from '@/components/graduation-cap';
 import { SunriseHero } from '@/components/sunrise-hero';
 import { PublicHeader, PublicFooter } from '@/components/public-shell';
 import { SearchResults } from '@/components/search-results';
@@ -47,6 +48,7 @@ export default async function Home({
           title="Find scholarships you can trust."
           provider="Clear eligibility. Real costs. Direct official links."
         >
+          <GraduationCap />
           <form
             key={query.toString()}
             action="/#opportunities"

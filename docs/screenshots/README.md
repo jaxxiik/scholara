@@ -20,3 +20,5 @@ Contrast measurement hides text glyphs temporarily and compares each visible tex
 The admin login was separately checked: cream background, no background image/gradient and no sunrise component. A subsequent user request restores cap-only eight-second 3D motion without a checkbox; reduced-motion preferences still disable it. The captured pages and their backgrounds remain static. Gradients use explicit mobile/desktop pixel radii for browser compatibility; there are no blur, backdrop-filter or fixed-background effects.
 
 Raw measurements are in [sunrise-checks.json](sunrise-checks.json). Lint, typecheck, 248 Vitest tests, production webpack build and two homepage Playwright checks passed.
+
+The homepage captures were refreshed after correcting cap placement: the animated cap is now mounted on the homepage itself, beside the headline. Browser checks confirmed visibility and changing 3D transforms at both widths, no checkbox and no horizontal overflow. Latest cold-transfer totals after that correction: homepage **292,797 B**, detail **270,593 B**. The detailed sunrise-checks.json report above records the original sunrise verification run.
