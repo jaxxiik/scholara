@@ -144,7 +144,7 @@ try {
     const response = await page.goto(web + path, { waitUntil: 'networkidle' });
     if (!response?.ok())
       throw new Error('Expected a rendered scholarship page: ' + path);
-    if (path !== '/' && (await page.locator('main.detail').count()) !== 1)
+    if (path !== '/' && (await page.locator('main .detail').count()) !== 1)
       throw new Error('Detail page did not render');
     const sizes = await page.evaluate(() => {
       const navigation = performance.getEntriesByType('navigation')[0];

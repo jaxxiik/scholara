@@ -1,3 +1,4 @@
+import { SunriseHero } from '@/components/sunrise-hero';
 import { notFound } from 'next/navigation';
 import { SearchResults } from '@/components/search-results';
 import { PublicHeader, PublicFooter } from '@/components/public-shell';
@@ -30,24 +31,29 @@ export default async function Africa({
   return (
     <>
       <PublicHeader />
-      <main id="main-content" className="container">
-        <p className="eyebrow">Opportunities without borders</p>
-        <h1 className="page-title">Scholarships for African students</h1>
-        <p>
-          Explore opportunities accepting African applicants. Check your
-          nationality and any excluded countries in each listing; regional
-          eligibility does not override an explicit exclusion.
-        </p>
-        <SearchResults
-          params={await searchParams}
-          base="/scholarships/africa"
-          locked={locked}
+      <main id="main-content">
+        <SunriseHero
+          title={`Scholarships for African students`}
+          provider="Opportunities without borders"
+          breadcrumb={<a href="/scholarships">Scholarships</a>}
         />
-        <nav className="landing-links" aria-label="Related collections">
-          <a href="/scholarships/degree/masters">Master’s scholarships</a>
-          <a href="/scholarships">All opportunities</a>
-          <a href="/about">How we verify</a>
-        </nav>
+        <div className="container">
+          <p>
+            Explore opportunities accepting African applicants. Check your
+            nationality and any excluded countries in each listing; regional
+            eligibility does not override an explicit exclusion.
+          </p>
+          <SearchResults
+            params={await searchParams}
+            base="/scholarships/africa"
+            locked={locked}
+          />
+          <nav className="landing-links" aria-label="Related collections">
+            <a href="/scholarships/degree/masters">Master’s scholarships</a>
+            <a href="/scholarships">All opportunities</a>
+            <a href="/about">How we verify</a>
+          </nav>
+        </div>
       </main>
       <PublicFooter />
     </>

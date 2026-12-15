@@ -421,3 +421,9 @@ GitHub stores the application source, not the scholarships in Supabase. Keep aut
 The existing `coodic-scholarshipc` test record was reclassified as a sample; `queen-elizabeth-commonwealth-scholarships-2027` is the sole current published non-sample record. This is not a permanent title allowlist: future genuine approved non-sample listings can appear normally. Starting the local API in development still displays clearly labelled samples.
 
 The `/scholarships` heading includes a decorative graduation cap built from CSS 3D layers. Its eight-second motion has a keyboard-accessible pause checkbox and respects reduced-motion preferences. It adds no client JavaScript or animation dependency.
+
+### Deep-green sunrise visual update
+
+Public pages share a static CSS-only sunrise hero, with a shorter version on collections/details. The homepage keeps one search, its existing quick filters and URL-driven results. Cream body, white content cards and patterned deep-green footer use the current brand variables documented in AGENTS.md. The cap checkbox and cap motion are removed; admin/staff pages stay neutral. Light color-scheme is explicit, and no packages, schema changes or new environment variables are required.
+
+The design uses gradient layers with breakpoint-specific radii, no background images, fixed attachment, blur or backdrop-filter. Text remains above the gold glow; controls are solid white. Measured hero/footer text contrast is at least 6.04:1 / 8.05:1 at 390px and 1280px. Production compiled CSS changes by +4,199 B (+726 B gzipped); current cold transfer is 292,521 B homepage and 270,491 B detail. See [screenshots and verification notes](docs/screenshots/README.md) for all eight captures, exact CSS sizes and measurement limitations.

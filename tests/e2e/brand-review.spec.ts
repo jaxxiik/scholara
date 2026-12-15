@@ -17,7 +17,7 @@ test('provided brand, favicon and illustrations appear in the public experience'
   await page.goto('/');
   await expect(
     page.getByRole('img', { name: 'Scholara', exact: true }).first(),
-  ).toHaveAttribute('src', '/brand/scholara-logo.svg');
+  ).toHaveAttribute('src', '/brand/public/brand/scholara-logo-dark.svg');
   await expect(
     page.locator('link[rel="icon"][href="/favicon.ico"]'),
   ).toHaveCount(1);

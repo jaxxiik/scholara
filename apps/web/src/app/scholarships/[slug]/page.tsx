@@ -1,3 +1,4 @@
+import { SunriseHero } from '@/components/sunrise-hero';
 import { PreviewNotice } from '@/components/preview-notice';
 import { presentScholarship } from '@/lib/presentation';
 import { ScholarshipImage } from '@/components/scholarship-image';
@@ -123,272 +124,277 @@ export default async function Detail({
   return (
     <>
       <PublicHeader />
-      <main id="main-content" className="container detail">
-        <nav aria-label="Breadcrumb">
-          <Link prefetch={false} href="/scholarships">
-            Scholarships
-          </Link>{' '}
-          /{' '}
-          <Link
-            prefetch={false}
-            href={'/scholarships/country/' + countrySlug(s.hostCountry)}
-          >
-            {countryName(s.hostCountry)}
-          </Link>
-        </nav>
-        {s.isSample && (
-          <>
-            <PreviewNotice />
-            <span className="preview-tag">Preview listing</span>
-          </>
-        )}
-        {state === 'closed' && (
-          <p className="notice closed-banner" role="status">
-            Applications closed. This listing is available for reference for 30
-            days after its deadline. Check the official site for future intakes.
-          </p>
-        )}
-        {remaining !== null && remaining >= 0 && (
-          <p className={remaining <= 30 ? 'deadline-highlight' : 'muted'}>
-            {remaining === 0
-              ? 'Applications close today'
-              : `${remaining} days until the deadline`}
-          </p>
-        )}
-        <ScholarshipImage item={s} detail />
-        <div className="detail-header">
-          <p className="eyebrow">
-            {s.providerName} · {countryName(s.hostCountry)}
-          </p>
-          <h1>{s.title}</h1>
-          <p>{s.summary}</p>
-          <span className="badge">{fundingLabels[s.fundingType]}</span>
-          {s.degreeLevels.map((d) => (
-            <Link
-              key={d}
-              prefetch={false}
-              className="badge"
-              href={
-                '/scholarships/degree/' +
-                degreeOptions.find((v) => v.value === d)?.slug
-              }
-            >
-              {degreeOptions.find((v) => v.value === d)?.label ?? d}
-            </Link>
-          ))}
-          <div className="row">
-            <div>
-              {isOfficialLinkVerified(s) && s.linkVerifiedAt ? (
-                <>
-                  <span className="badge verified">
-                    ✓ Verified Official Link
-                  </span>
-                  <p className="muted">
-                    Last checked{' '}
-                    <time dateTime={s.linkVerifiedAt}>
-                      {date(s.linkVerifiedAt)}
-                    </time>
-                    . This confirms link availability, not endorsement.
+      <main id="main-content">
+        <SunriseHero
+          title={s.title}
+          provider={s.providerName + ' · ' + countryName(s.hostCountry)}
+          breadcrumb={
+            <>
+              <Link prefetch={false} href="/scholarships">
+                Scholarships
+              </Link>{' '}
+              /{' '}
+              <Link
+                prefetch={false}
+                href={'/scholarships/country/' + countrySlug(s.hostCountry)}
+              >
+                {countryName(s.hostCountry)}
+              </Link>
+            </>
+          }
+        />
+        <div className="container detail">
+          {s.isSample && (
+            <>
+              <PreviewNotice />
+              <span className="preview-tag">Preview listing</span>
+            </>
+          )}
+          {state === 'closed' && (
+            <p className="notice closed-banner" role="status">
+              Applications closed. This listing is available for reference for
+              30 days after its deadline. Check the official site for future
+              intakes.
+            </p>
+          )}
+          {remaining !== null && remaining >= 0 && (
+            <p className={remaining <= 30 ? 'deadline-highlight' : 'muted'}>
+              {remaining === 0
+                ? 'Applications close today'
+                : `${remaining} days until the deadline`}
+            </p>
+          )}
+          <ScholarshipImage item={s} detail />
+          <div className="detail-header">
+            <p>{s.summary}</p>
+            <span className="badge">{fundingLabels[s.fundingType]}</span>
+            {s.degreeLevels.map((d) => (
+              <Link
+                key={d}
+                prefetch={false}
+                className="badge"
+                href={
+                  '/scholarships/degree/' +
+                  degreeOptions.find((v) => v.value === d)?.slug
+                }
+              >
+                {degreeOptions.find((v) => v.value === d)?.label ?? d}
+              </Link>
+            ))}
+            <div className="row">
+              <div>
+                {isOfficialLinkVerified(s) && s.linkVerifiedAt ? (
+                  <>
+                    <span className="badge verified">
+                      ✓ Verified Official Link
+                    </span>
+                    <p className="muted">
+                      Last checked{' '}
+                      <time dateTime={s.linkVerifiedAt}>
+                        {date(s.linkVerifiedAt)}
+                      </time>
+                      . This confirms link availability, not endorsement.
+                    </p>
+                  </>
+                ) : (
+                  <p className="badge">
+                    {s.linkCheckFailedAt
+                      ? 'Latest official link check failed'
+                      : 'Link not yet verified'}
                   </p>
-                </>
-              ) : (
-                <p className="badge">
-                  {s.linkCheckFailedAt
-                    ? 'Latest official link check failed'
-                    : 'Link not yet verified'}
-                </p>
-              )}
-            </div>
-          </div>
-        </div>
-        {s.applicationDetails ? (
-          <section className="card">
-            <h2>Coverage, costs &amp; application documents</h2>
-            <div className="application-details">{s.applicationDetails}</div>
-            <p className="muted">
-              Unknown facts are Not specified. Confirm current costs and
-              requirements on the official site.
-            </p>
-          </section>
-        ) : (
-          <section className="card">
-            <h2>Financial Transparency Breakdown</h2>
-            <p className="muted">
-              Funding should never mean surprises. Unknown costs are not free
-              costs.
-            </p>
-            <div className="two">
-              <div className="cost-column">
-                <h3>What is covered</h3>
-                <Costs items={s.coveredItems} />
-              </div>
-              <div className="cost-column out-of-pocket">
-                <h3>What you pay out-of-pocket</h3>
-                <Costs items={s.outOfPocketItems} />
-                <p className="muted">
-                  Check application fees, visa fees, flights and health
-                  insurance with the official provider, even if they are not
-                  listed.
-                </p>
+                )}
               </div>
             </div>
-          </section>
-        )}
-        <section className="card">
-          <h2>Eligibility snapshot</h2>
-          {isWorldwide(s) && (
-            <span className="badge worldwide">🌍 Open Worldwide</span>
-          )}
-          <span className="badge">{englishLabels[s.englishRequirement]}</span>
-          {s.openToAfricanStudents && (
-            <span className="badge verified">Open to African Students</span>
-          )}
-          <div className="detail-facts">
-            <p>
-              <strong>GPA</strong>
-              <br />
-              {s.minGpa !== null
-                ? `${s.minGpa} / ${s.gpaScale}`
-                : 'Not specified'}
-            </p>
-            <p>
-              <strong>Maximum age</strong>
-              <br />
-              {s.maxAge ?? 'Not specified'}
-            </p>
-            <p>
-              <strong>Work experience</strong>
-              <br />
-              {s.minWorkExperienceYears !== null
-                ? `${s.minWorkExperienceYears} years`
-                : 'Not specified'}
-            </p>
-            <p>
-              <strong>Application deadline</strong>
-              <br />
-              {s.isRolling
-                ? 'Rolling applications'
-                : s.deadline
-                  ? date(s.deadline)
-                  : 'Not specified — check the official site'}
-            </p>
           </div>
-          {s.englishNotes && (
-            <p>
-              <strong>English alternatives: </strong>
-              {s.englishNotes}
-            </p>
+          {s.applicationDetails ? (
+            <section className="card">
+              <h2>Coverage, costs &amp; application documents</h2>
+              <div className="application-details">{s.applicationDetails}</div>
+              <p className="muted">
+                Unknown facts are Not specified. Confirm current costs and
+                requirements on the official site.
+              </p>
+            </section>
+          ) : (
+            <section className="card">
+              <h2>Financial Transparency Breakdown</h2>
+              <p className="muted">
+                Funding should never mean surprises. Unknown costs are not free
+                costs.
+              </p>
+              <div className="two">
+                <div className="cost-column">
+                  <h3>What is covered</h3>
+                  <Costs items={s.coveredItems} />
+                </div>
+                <div className="cost-column out-of-pocket">
+                  <h3>What you pay out-of-pocket</h3>
+                  <Costs items={s.outOfPocketItems} />
+                  <p className="muted">
+                    Check application fees, visa fees, flights and health
+                    insurance with the official provider, even if they are not
+                    listed.
+                  </p>
+                </div>
+              </div>
+            </section>
           )}
-          <p>
-            <strong>Eligible countries: </strong>
-            {s.eligibleCountries.length
-              ? s.eligibleCountries.map(countryName).join(', ')
-              : 'Not specified — check the official site'}
-          </p>
-          {s.eligibleRegions.length > 0 && (
-            <p>
-              <strong>Eligible regions: </strong>
-              {s.eligibleRegions
-                .map((r) =>
-                  r === 'GLOBAL'
-                    ? 'Worldwide'
-                    : r.replaceAll('_', ' ').toLowerCase(),
-                )
-                .join(', ')}
-            </p>
-          )}
-          {s.excludedCountries.length > 0 && (
-            <p>
-              <strong>Excluded countries: </strong>
-              {s.excludedCountries.map(countryName).join(', ')}
-            </p>
-          )}
-          <p className="muted">
-            Country exclusions take priority. Confirm all requirements at the
-            official portal.
-          </p>
-        </section>
-        <section className="card">
-          <h2>About this scholarship</h2>
-          <div className="prose">
-            <Markdown
-              skipHtml
-              disallowedElements={['img']}
-              components={{
-                h1: ({ children }) => <h3>{children}</h3>,
-                h2: ({ children }) => <h3>{children}</h3>,
-                a: ({ children, href }) => (
-                  <a href={href} rel="noopener noreferrer" target="_blank">
-                    {children}
-                  </a>
-                ),
-              }}
-            >
-              {s.description}
-            </Markdown>
-          </div>
-        </section>
-        {!s.applicationDetails && (
           <section className="card">
-            <h2>Your document checklist</h2>
-            {!s.requiredDocuments.length && (
-              <p className="notice">
-                Document requirements: Not specified. Check the official site.
+            <h2>Eligibility snapshot</h2>
+            {isWorldwide(s) && (
+              <span className="badge worldwide">🌍 Open Worldwide</span>
+            )}
+            <span className="badge">{englishLabels[s.englishRequirement]}</span>
+            {s.openToAfricanStudents && (
+              <span className="badge verified">Open to African Students</span>
+            )}
+            <div className="detail-facts">
+              <p>
+                <strong>GPA</strong>
+                <br />
+                {s.minGpa !== null
+                  ? `${s.minGpa} / ${s.gpaScale}`
+                  : 'Not specified'}
+              </p>
+              <p>
+                <strong>Maximum age</strong>
+                <br />
+                {s.maxAge ?? 'Not specified'}
+              </p>
+              <p>
+                <strong>Work experience</strong>
+                <br />
+                {s.minWorkExperienceYears !== null
+                  ? `${s.minWorkExperienceYears} years`
+                  : 'Not specified'}
+              </p>
+              <p>
+                <strong>Application deadline</strong>
+                <br />
+                {s.isRolling
+                  ? 'Rolling applications'
+                  : s.deadline
+                    ? date(s.deadline)
+                    : 'Not specified — check the official site'}
+              </p>
+            </div>
+            {s.englishNotes && (
+              <p>
+                <strong>English alternatives: </strong>
+                {s.englishNotes}
               </p>
             )}
-            <Checklist
-              key={s.id}
-              id={s.id}
-              slug={s.slug}
-              track={!s.isSample}
-              documents={s.requiredDocuments}
-            />
+            <p>
+              <strong>Eligible countries: </strong>
+              {s.eligibleCountries.length
+                ? s.eligibleCountries.map(countryName).join(', ')
+                : 'Not specified — check the official site'}
+            </p>
+            {s.eligibleRegions.length > 0 && (
+              <p>
+                <strong>Eligible regions: </strong>
+                {s.eligibleRegions
+                  .map((r) =>
+                    r === 'GLOBAL'
+                      ? 'Worldwide'
+                      : r.replaceAll('_', ' ').toLowerCase(),
+                  )
+                  .join(', ')}
+              </p>
+            )}
+            {s.excludedCountries.length > 0 && (
+              <p>
+                <strong>Excluded countries: </strong>
+                {s.excludedCountries.map(countryName).join(', ')}
+              </p>
+            )}
+            <p className="muted">
+              Country exclusions take priority. Confirm all requirements at the
+              official portal.
+            </p>
           </section>
-        )}
-        {also.length > 0 && (
-          <section aria-label="Related scholarships">
-            <h2>Related scholarships</h2>
-            <div className="grid">
-              {also.map(presentScholarship).map((item) => (
-                <article key={item.id} className="card">
-                  <a href={'/scholarships/' + item.slug}>{item.title}</a>
-                  <p>{countryName(item.hostCountry)}</p>
-                  {item.isSample && (
-                    <span className="badge sample">Sample listing</span>
-                  )}
-                </article>
-              ))}
+          <section className="card">
+            <h2>About this scholarship</h2>
+            <div className="prose">
+              <Markdown
+                skipHtml
+                disallowedElements={['img']}
+                components={{
+                  h1: ({ children }) => <h3>{children}</h3>,
+                  h2: ({ children }) => <h3>{children}</h3>,
+                  a: ({ children, href }) => (
+                    <a href={href} rel="noopener noreferrer" target="_blank">
+                      {children}
+                    </a>
+                  ),
+                }}
+              >
+                {s.description}
+              </Markdown>
             </div>
           </section>
-        )}
-        {!s.isSample && (
-          <section
-            className="card detail-official"
-            aria-label="Official scholarship portal"
-          >
-            <h2>Continue on the official website</h2>
-            <p>
-              Check the provider’s latest requirements, costs and application
-              instructions.
-            </p>
-            <a
-              className="button"
-              href={s.officialUrl}
-              data-official-link
-              data-scholarship-slug={s.slug}
-              target="_blank"
-              rel="noopener noreferrer nofollow"
+          {!s.applicationDetails && (
+            <section className="card">
+              <h2>Your document checklist</h2>
+              {!s.requiredDocuments.length && (
+                <p className="notice">
+                  Document requirements: Not specified. Check the official site.
+                </p>
+              )}
+              <Checklist
+                key={s.id}
+                id={s.id}
+                slug={s.slug}
+                track={!s.isSample}
+                documents={s.requiredDocuments}
+              />
+            </section>
+          )}
+          {also.length > 0 && (
+            <section aria-label="Related scholarships">
+              <h2>Related scholarships</h2>
+              <div className="grid">
+                {also.map(presentScholarship).map((item) => (
+                  <article key={item.id} className="card">
+                    <a href={'/scholarships/' + item.slug}>{item.title}</a>
+                    <p>{countryName(item.hostCountry)}</p>
+                    {item.isSample && (
+                      <span className="badge sample">Sample listing</span>
+                    )}
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
+          {!s.isSample && (
+            <section
+              className="card detail-official"
+              aria-label="Official scholarship portal"
             >
-              Visit the official site ↗
-            </a>
-          </section>
-        )}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: serializeStructuredData(structured),
-          }}
-        />
+              <h2>Continue on the official website</h2>
+              <p>
+                Check the provider’s latest requirements, costs and application
+                instructions.
+              </p>
+              <a
+                className="button"
+                href={s.officialUrl}
+                data-official-link
+                data-scholarship-slug={s.slug}
+                target="_blank"
+                rel="noopener noreferrer nofollow"
+              >
+                Visit the official site ↗
+              </a>
+            </section>
+          )}
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: serializeStructuredData(structured),
+            }}
+          />
+        </div>
       </main>
       <PublicFooter />
     </>

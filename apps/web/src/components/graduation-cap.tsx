@@ -1,8 +1,6 @@
 export function GraduationCap() {
   return (
     <div className="graduation-art">
-      <input id="pause-cap" type="checkbox" className="cap-pause" />
-      <label htmlFor="pause-cap">Pause motion</label>
       <div className="cap-scene" aria-hidden="true">
         <div className="cap-shadow" />
         <div className="graduation-cap">

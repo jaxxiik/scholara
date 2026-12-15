@@ -1,3 +1,4 @@
+import { SunriseHero } from '@/components/sunrise-hero';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { degreeOptions } from '@scholara/shared';
 import { getScholarships } from '@/lib/api';
@@ -63,28 +64,33 @@ export default async function Degree({
   return (
     <>
       <PublicHeader />
-      <main id="main-content" className="container">
-        <p className="eyebrow">Your academic path</p>
-        <h1 className="page-title">{d.label} scholarships</h1>
-        <p className="muted">
-          Explore funding for your next stage of learning. Filter by
-          destination, costs and requirements.
-        </p>
-        <SearchResults
-          params={await searchParams}
-          base={'/scholarships/degree/' + d.slug}
-          locked={{ degreeLevel: [d.value] }}
+      <main id="main-content">
+        <SunriseHero
+          title={`${d.label} scholarships`}
+          provider="Your academic path"
+          breadcrumb={<a href="/scholarships">Scholarships</a>}
         />
-        <nav
-          className="landing-links"
-          aria-label="Related scholarship collections"
-        >
-          <a href="/scholarships/africa">
-            Scholarships open to African students
-          </a>
-          <a href="/scholarships">All scholarships</a>
-          <a href="/about">How we verify scholarships</a>
-        </nav>
+        <div className="container">
+          <p className="muted">
+            Explore funding for your next stage of learning. Filter by
+            destination, costs and requirements.
+          </p>
+          <SearchResults
+            params={await searchParams}
+            base={'/scholarships/degree/' + d.slug}
+            locked={{ degreeLevel: [d.value] }}
+          />
+          <nav
+            className="landing-links"
+            aria-label="Related scholarship collections"
+          >
+            <a href="/scholarships/africa">
+              Scholarships open to African students
+            </a>
+            <a href="/scholarships">All scholarships</a>
+            <a href="/about">How we verify scholarships</a>
+          </nav>
+        </div>
       </main>
       <PublicFooter />
     </>

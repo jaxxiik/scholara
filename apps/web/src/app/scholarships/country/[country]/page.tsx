@@ -1,3 +1,4 @@
+import { SunriseHero } from '@/components/sunrise-hero';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { findCountry } from '@scholara/shared';
 import { getScholarships } from '@/lib/api';
@@ -59,28 +60,34 @@ export default async function Country({
   return (
     <>
       <PublicHeader />
-      <main id="main-content" className="container">
-        <p className="eyebrow">Study destinations</p>
-        <h1 className="page-title">Scholarships in {c.name}</h1>
-        <p className="muted">
-          Compare funding and application requirements for study in {c.name}.
-          Nationality restrictions still apply—check each eligibility snapshot.
-        </p>
-        <SearchResults
-          params={await searchParams}
-          base={'/scholarships/country/' + c.slug}
-          locked={{ hostCountry: [c.code] }}
+      <main id="main-content">
+        <SunriseHero
+          title={`Scholarships in ${c.name}`}
+          provider="Study destinations"
+          breadcrumb={<a href="/scholarships">Scholarships</a>}
         />
-        <nav
-          className="landing-links"
-          aria-label="Related scholarship collections"
-        >
-          <a href="/scholarships/africa">
-            Scholarships open to African students
-          </a>
-          <a href="/scholarships">All scholarships</a>
-          <a href="/about">How we verify scholarships</a>
-        </nav>
+        <div className="container">
+          <p className="muted">
+            Compare funding and application requirements for study in {c.name}.
+            Nationality restrictions still apply—check each eligibility
+            snapshot.
+          </p>
+          <SearchResults
+            params={await searchParams}
+            base={'/scholarships/country/' + c.slug}
+            locked={{ hostCountry: [c.code] }}
+          />
+          <nav
+            className="landing-links"
+            aria-label="Related scholarship collections"
+          >
+            <a href="/scholarships/africa">
+              Scholarships open to African students
+            </a>
+            <a href="/scholarships">All scholarships</a>
+            <a href="/about">How we verify scholarships</a>
+          </nav>
+        </div>
       </main>
       <PublicFooter />
     </>

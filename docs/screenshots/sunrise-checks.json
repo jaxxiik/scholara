@@ -1,0 +1,126 @@
+{
+  "date": "2026-12-15",
+  "css": {
+    "before": {
+      "source": 44989,
+      "compiled": 41443,
+      "gzip": 10266
+    },
+    "after": {
+      "source": 50732,
+      "compiled": 45642,
+      "gzip": 10992
+    },
+    "delta": {
+      "source": 5743,
+      "compiled": 4199,
+      "gzip": 726
+    }
+  },
+  "contrast": [
+    {
+      "width": 390,
+      "path": "/",
+      "selector": ".hero-sunrise",
+      "worst": 6.04,
+      "failures": []
+    },
+    {
+      "width": 390,
+      "path": "/",
+      "selector": "footer",
+      "worst": 8.32,
+      "failures": []
+    },
+    {
+      "width": 390,
+      "path": "/scholarships/country/germany",
+      "selector": ".hero-sunrise",
+      "worst": 6.06,
+      "failures": []
+    },
+    {
+      "width": 390,
+      "path": "/scholarships/country/germany",
+      "selector": "footer",
+      "worst": 8.32,
+      "failures": []
+    },
+    {
+      "width": 390,
+      "path": "/scholarships/sample-university-masters-award-7",
+      "selector": ".hero-sunrise",
+      "worst": 6.06,
+      "failures": []
+    },
+    {
+      "width": 390,
+      "path": "/scholarships/sample-university-masters-award-7",
+      "selector": "footer",
+      "worst": 8.32,
+      "failures": []
+    },
+    {
+      "width": 1280,
+      "path": "/",
+      "selector": ".hero-sunrise",
+      "worst": 6.05,
+      "failures": []
+    },
+    {
+      "width": 1280,
+      "path": "/",
+      "selector": "footer",
+      "worst": 8.05,
+      "failures": []
+    },
+    {
+      "width": 1280,
+      "path": "/scholarships/country/germany",
+      "selector": ".hero-sunrise",
+      "worst": 6.05,
+      "failures": []
+    },
+    {
+      "width": 1280,
+      "path": "/scholarships/country/germany",
+      "selector": "footer",
+      "worst": 8.05,
+      "failures": []
+    },
+    {
+      "width": 1280,
+      "path": "/scholarships/sample-university-masters-award-7",
+      "selector": ".hero-sunrise",
+      "worst": 6.05,
+      "failures": []
+    },
+    {
+      "width": 1280,
+      "path": "/scholarships/sample-university-masters-award-7",
+      "selector": "footer",
+      "worst": 8.05,
+      "failures": []
+    }
+  ],
+  "pageSizes": [
+    {
+      "page": "/",
+      "html": 36222,
+      "js": 150465,
+      "other": 105834,
+      "total": 292521,
+      "budget": 500000,
+      "passed": true
+    },
+    {
+      "page": "/scholarships/sample-university-masters-award-7",
+      "html": 11141,
+      "js": 151365,
+      "other": 107985,
+      "total": 270491,
+      "budget": 500000,
+      "passed": true
+    }
+  ]
+}

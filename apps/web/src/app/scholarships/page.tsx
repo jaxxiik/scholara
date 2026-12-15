@@ -1,3 +1,4 @@
+import { SunriseHero } from '@/components/sunrise-hero';
 import { GraduationCap } from '@/components/graduation-cap';
 import { PublicHeader, PublicFooter } from '@/components/public-shell';
 import { SearchResults } from '@/components/search-results';
@@ -33,21 +34,21 @@ export default async function Scholarships({
   return (
     <>
       <PublicHeader />
-      <main id="main-content" className="container">
-        <section className="directory-intro" aria-labelledby="directory-title">
-          <div>
-            <p className="eyebrow">Your next chapter</p>
-            <h1 id="directory-title" className="page-title">
-              Find the funding that fits.
-            </h1>
-          </div>
+      <main id="main-content">
+        <SunriseHero
+          title="Find the funding that fits."
+          provider="Your next chapter"
+          breadcrumb={<a href="/">Home</a>}
+        >
           <GraduationCap />
-        </section>
-        <p className="muted">
-          Combine your preferences. Compare the real costs. Apply at the
-          official source.
-        </p>
-        <SearchResults params={await searchParams} />
+        </SunriseHero>
+        <div className="container">
+          <p className="muted">
+            Combine your preferences. Compare the real costs. Apply at the
+            official source.
+          </p>
+          <SearchResults params={await searchParams} />
+        </div>
       </main>
       <PublicFooter />
     </>

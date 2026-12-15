@@ -27,13 +27,15 @@ function SocialIcon({ name }: { name: 'Facebook' | 'Instagram' | 'X' }) {
     </svg>
   );
 }
-export function PublicHeader() {
+export function PublicHeader({ sunrise = false }: { sunrise?: boolean }) {
   return (
     <>
       <a className="skip-link" href="#main-content">
         Skip to content
       </a>
-      <header className="site-header">
+      <header
+        className={sunrise ? 'site-header sunrise-header' : 'site-header'}
+      >
         <div className="nav">
           <Link
             prefetch={false}
@@ -41,7 +43,7 @@ export function PublicHeader() {
             href="/"
             aria-label="Scholara home"
           >
-            <BrandLogo />
+            <BrandLogo dark={sunrise} />
           </Link>
           <nav className="desktop-nav" aria-label="Main">
             <Link prefetch={false} href="/scholarships">
