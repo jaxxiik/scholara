@@ -363,3 +363,54 @@ it('keeps common site guidance useful and honestly labelled during a provider ou
   expect(provider.compose).not.toHaveBeenCalled();
   expect(repo.search).not.toHaveBeenCalled();
 });
+
+it('answers the Kinyarwanda Kenya follow-up from public results during an AI outage', async () => {
+  vi.mocked(provider.interpret).mockRejectedValue(
+    new Error('temporary outage'),
+  );
+  const result = await askAssistant({
+    message: 'mwaba mufite buruse zo muri kenya?',
+    previousQuestions: ['Muraho!'],
+  });
+  expect(repo.search).toHaveBeenCalledWith(
+    expect.objectContaining({ hostCountry: ['KE'] }),
+  );
+  expect(repo.search).not.toHaveBeenCalledWith(
+    expect.objectContaining({ eligibleCountry: 'KE' }),
+  );
+  expect(result.mode).toBe('BASIC');
+  expect(result.answer[0]).toContain('Nta buruse');
+  expect(result.answer[0]).toContain('Kenya');
+  expect(result.sources).toContainEqual({
+    title: 'Open these search filters',
+    href: '/scholarships?hostCountry=KE',
+  });
+});
+
+it('does not silently discard extra Kinyarwanda search constraints offline', () => {
+  expect(basicPlan('mwaba mufite buruse zo muri kenya?').hostCountry).toBe(
+    'KE',
+  );
+  expect(basicPlan('mwaba mufite buruse zo muri kenya nta IELTS?').intent).toBe(
+    'OTHER',
+  );
+});
+
+it('keeps a generated Kinyarwanda follow-up grounded in the Kenya search', async () => {
+  vi.mocked(provider.interpret).mockResolvedValue(plan({ hostCountry: 'KE' }));
+  vi.mocked(provider.compose).mockResolvedValue({
+    answer: ['Nta buruse zo muri Kenya ziboneka kuri Scholara ubu.'],
+    sourceIds: ['D1'],
+  });
+  const result = await askAssistant({
+    message: 'mwaba mufite buruse zo muri kenya?',
+    previousQuestions: ['Muraho!'],
+  });
+  expect(result.mode).toBe('AI');
+  expect(result.answer[0]).toContain('Nta buruse');
+  expect(provider.compose).toHaveBeenCalledWith(
+    expect.objectContaining({ previousQuestions: ['Muraho!'] }),
+    expect.arrayContaining([expect.objectContaining({ id: 'D1' })]),
+    expect.any(AbortSignal),
+  );
+});

@@ -31,8 +31,11 @@ test('assistant opens accessibly, uses starters, shows grounded sources and clea
   const dialog = page.getByRole('dialog', { name: 'Ask Scholara AI' });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByLabel('Your question')).toBeFocused();
+  await expect(dialog.locator('#assistant-disclosure')).not.toContainText(
+    /Gemini|Groq/,
+  );
   await expect(dialog).toContainText(
-    'Questions may be sent to Google Gemini or Groq',
+    'Don’t share personal details, passwords or documents.',
   );
   await dialog
     .getByRole('button', {

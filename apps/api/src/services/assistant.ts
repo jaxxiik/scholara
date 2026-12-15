@@ -6,6 +6,7 @@ import {
   costItemSchema,
   documentSchema,
   countryName,
+  countries,
   type AssistantPlan,
   type AssistantRequest,
   type AssistantResponse,
@@ -29,6 +30,14 @@ export function basicPlan(message: string): AssistantPlan {
     .trim()
     .toLowerCase()
     .replace(/[?.!]+$/, '');
+  // Whole-question matching only: never drop extra degree, IELTS or nationality
+  // constraints during a provider outage. A location is not a nationality.
+  const host = text.match(
+    /^(?:mwaba mufite|mufite|hari) buruse (?:zo |ziri )?muri ([\p{L} .'-]+)$/u,
+  )?.[1];
+  const country =
+    host && countries.find((entry) => entry.name.toLowerCase() === host);
+  if (country) return { ...empty('SEARCH'), hostCountry: country.code };
   if (text === 'how do you verify listings') return empty('VERIFICATION');
   if (text === 'show scholarships open worldwide')
     return { ...empty('SEARCH'), eligibilityScope: 'WORLDWIDE' };
@@ -151,6 +160,10 @@ export async function askAssistant(
     throw new AppError(503, 'The assistant is busy. Please try again shortly.');
   active++;
   try {
+    const kinyarwanda =
+      /\b(buruse|mwaramutse|muraho|murakoze|mwaba|mufite)\b/i.test(
+        input.message,
+      );
     const signal = AbortSignal.timeout(32000);
     let mode: AssistantResponse['mode'] = 'AI';
     let plan: AssistantPlan;
@@ -402,7 +415,9 @@ export async function askAssistant(
     } else {
       answer.push(
         mode === 'BASIC'
-          ? 'AI interpretation is temporarily unavailable. You can still use the three starter questions below or browse the directory filters.'
+          ? kinyarwanda
+            ? 'Ubufasha bwa AI ntibubonetse ubu. Ongera ugerageze, cyangwa ukoreshe urutonde rwa buruse n’akayunguruzo.'
+            : 'AI interpretation is temporarily unavailable. You can still use the three starter questions below or browse the directory filters.'
           : 'I can help with published scholarships, recorded costs, verification and using Scholara. Please ask a scholarship question or use a starter prompt.',
       );
       sources.push(
@@ -438,6 +453,22 @@ export async function askAssistant(
       } catch {
         mode = 'BASIC';
       }
+    }
+    if (mode === 'BASIC' && kinyarwanda && plan.intent === 'SEARCH') {
+      const listingSources = sources.filter((source) =>
+        source.href.startsWith('/scholarships/'),
+      );
+      const country = plan.hostCountry ? countryName(plan.hostCountry) : null;
+      return assistantResponseSchema.parse({
+        mode,
+        answer: [
+          listingSources.length
+            ? `Dore buruse ziboneka kuri Scholara${country ? ' muri ' + country : ''}. Fungura buri buruse urebe ibisabwa n’amakuru arambuye. Emeza amakuru ku rubuga rw’utanga buruse.`
+            : `Nta buruse zihuye n’ubu bushakashatsi${country ? ' muri ' + country : ''} ziboneka kuri Scholara ubu. Ibi ntibivuze ko nta buruse zihari ahandi. Ongera ugerageze nyuma cyangwa uhindure akayunguruzo.`,
+          ...listingSources.map((source) => source.title),
+        ],
+        sources,
+      });
     }
     return assistantResponseSchema.parse({ mode, answer, sources });
   } finally {

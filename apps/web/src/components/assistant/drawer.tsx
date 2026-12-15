@@ -118,9 +118,9 @@ export default function AssistantDrawer({ onClose }: { onClose: () => void }) {
           </button>
         </header>
         <p id="assistant-disclosure" className="assistant-disclosure">
-          Questions may be sent to Google Gemini or Groq. Don’t share personal
-          details or documents. Replies use published listings and FAQs; confirm
-          requirements on the official site. <a href="/privacy">Privacy</a>
+          Don’t share personal details, passwords or documents. Replies use
+          published listings and FAQs; confirm requirements on the official
+          site. <a href="/privacy">Privacy</a>
         </p>
         <div
           className="assistant-conversation"

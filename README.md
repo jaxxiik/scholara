@@ -411,3 +411,5 @@ Live verification confirmed a real Gemini-generated explanation of how Scholara 
 ### Recommendations page compatibility
 
 The shared Admin/Editor recommendation queue tolerates the pending combined-notes column migration, just like public detail reads. Older saved AI extractions without `applicationDetails` are read with that fact explicitly unknown; all other facts and human approval inputs remain validated. This restores queue and review access without changing the remote schema or approving any listing. New provider output remains subject to the full extraction schema.
+
+The assistant understands Kinyarwanda country-search questions such as “mwaba mufite buruse zo muri kenya?”. During an AI outage, this complete question still searches published listings and returns a Kinyarwanda result/no-result response with a directory link. This narrow fallback does not discard additional unsupported constraints or infer a student's nationality. AI-generated multilingual answers remain dependent on provider availability. The chat notice keeps a personal-information warning and privacy link without naming providers.
