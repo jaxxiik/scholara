@@ -1,3 +1,4 @@
+import { config } from '../config';
 import { describe, it, expect } from 'vitest';
 import { filterSchema } from '@scholara/shared';
 import { buildSearchWhere, searchOrder } from './search';
@@ -64,4 +65,23 @@ describe('parameterized discovery filters', () => {
       'NULLS LAST',
     );
   });
+});
+
+it('excludes sample listings from production filters but preserves staff access and local previews', () => {
+  const previous = config.NODE_ENV;
+  try {
+    config.NODE_ENV = 'production';
+    expect(buildSearchWhere(filterSchema.parse({})).sql).toContain(
+      '"isSample"=false',
+    );
+    expect(buildSearchWhere(filterSchema.parse({}), true).sql).not.toContain(
+      '"isSample"=false',
+    );
+    config.NODE_ENV = 'development';
+    expect(buildSearchWhere(filterSchema.parse({})).sql).not.toContain(
+      '"isSample"=false',
+    );
+  } finally {
+    config.NODE_ENV = previous;
+  }
 });

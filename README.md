@@ -413,3 +413,11 @@ Live verification confirmed a real Gemini-generated explanation of how Scholara 
 The shared Admin/Editor recommendation queue tolerates the pending combined-notes column migration, just like public detail reads. Older saved AI extractions without `applicationDetails` are read with that fact explicitly unknown; all other facts and human approval inputs remain validated. This restores queue and review access without changing the remote schema or approving any listing. New provider output remains subject to the full extraction schema.
 
 The assistant understands Kinyarwanda country-search questions such as “mwaba mufite buruse zo muri kenya?”. During an AI outage, this complete question still searches published listings and returns a Kinyarwanda result/no-result response with a directory link. This narrow fallback does not discard additional unsupported constraints or infer a student's nationality. AI-generated multilingual answers remain dependent on provider availability. The chat notice keeps a personal-information warning and privacy link without naming providers.
+
+### Real listings versus local previews
+
+GitHub stores the application source, not the scholarships in Supabase. Keep automated tests and fictional seed fixtures in source control; do not export database contents or private `.env` files. With API `NODE_ENV=production`, public search, facet counts and detail routes exclude `isSample=true`; staff access and development previews retain them. Sitemaps and AI evidence already exclude samples. Production demo seeding is blocked. No schema migration is needed for this behavior.
+
+The existing `coodic-scholarshipc` test record was reclassified as a sample; `queen-elizabeth-commonwealth-scholarships-2027` is the sole current published non-sample record. This is not a permanent title allowlist: future genuine approved non-sample listings can appear normally. Starting the local API in development still displays clearly labelled samples.
+
+The `/scholarships` heading includes a decorative graduation cap built from CSS 3D layers. Its eight-second motion has a keyboard-accessible pause checkbox and respects reduced-motion preferences. It adds no client JavaScript or animation dependency.

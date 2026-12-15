@@ -1,3 +1,4 @@
+import { config } from '../config';
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('../repositories/scholarships', () => ({
   scholarshipRepository: {
@@ -88,4 +89,27 @@ describe('publication service', () => {
       }),
     );
   });
+});
+
+it('hides sample detail pages in production while retaining real published scholarships', async () => {
+  const previous = config.NODE_ENV;
+  try {
+    config.NODE_ENV = 'production';
+    vi.mocked(repo.bySlug).mockResolvedValue({
+      ...input,
+      isSample: true,
+      deadline: null,
+    } as never);
+    await expect(publicDetail('sample')).rejects.toMatchObject({ status: 404 });
+    vi.mocked(repo.bySlug).mockResolvedValue({
+      ...input,
+      isSample: false,
+      deadline: null,
+    } as never);
+    await expect(publicDetail('real')).resolves.toMatchObject({
+      isSample: false,
+    });
+  } finally {
+    config.NODE_ENV = previous;
+  }
 });

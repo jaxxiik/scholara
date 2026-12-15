@@ -2299,3 +2299,170 @@ a {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+
+/* Decorative CSS geometry: no canvas, video, WebGL or client bundle. */
+.directory-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 16rem;
+  align-items: center;
+  gap: 2rem;
+  padding-top: 1.5rem;
+}
+.directory-intro .page-title {
+  margin-bottom: 0;
+  font-size: clamp(2.8rem, 5vw, 5.4rem);
+  max-width: 20ch;
+}
+.graduation-art {
+  position: relative;
+  height: 15rem;
+}
+.cap-scene {
+  position: absolute;
+  inset: 0;
+  perspective: 700px;
+  pointer-events: none;
+}
+.graduation-cap {
+  position: absolute;
+  width: 180px;
+  height: 180px;
+  left: calc(50% - 90px);
+  top: 14px;
+  transform-style: preserve-3d;
+  transform: rotateX(-24deg) rotateY(-24deg) rotateZ(-10deg);
+  animation: cap-float 8s ease-in-out infinite;
+}
+.cap-board {
+  position: absolute;
+  width: 180px;
+  height: 180px;
+  border-radius: 5px;
+  transform: translateY(-36px) rotateX(90deg);
+  backface-visibility: visible;
+}
+.cap-board-top {
+  background: linear-gradient(135deg, #35634b, #133022 65%, #0b2116);
+  box-shadow: inset 0 0 0 1px #53735a;
+}
+.cap-board-edge {
+  transform: translateY(-29px) rotateX(90deg);
+  background: #081b12;
+  box-shadow: 0 0 0 1px #133022;
+}
+.cap-crown {
+  position: absolute;
+  width: 118px;
+  height: 68px;
+  left: 31px;
+  top: 52px;
+  background: linear-gradient(90deg, #0b2116, #31583f 48%, #10291c);
+  border-radius: 10px 10px 48% 48%;
+  box-shadow: inset 0 -5px 0 #0a1d13;
+  transform: translateZ(-8px);
+}
+.cap-button {
+  position: absolute;
+  left: 83px;
+  top: 83px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #b8f36a;
+  box-shadow: 0 2px 3px #081b12;
+}
+.cap-cord {
+  position: absolute;
+  top: 89px;
+  left: 90px;
+  width: 86px;
+  height: 3px;
+  background: #b8f36a;
+  transform: rotate(17deg);
+  transform-origin: left;
+}
+.cap-tassel {
+  position: absolute;
+  width: 3px;
+  height: 69px;
+  right: 0;
+  top: 57px;
+  background: #b8f36a;
+  transform: translateZ(27px) rotateZ(-8deg);
+}
+.cap-tassel span {
+  position: absolute;
+  bottom: -15px;
+  left: -5px;
+  width: 13px;
+  height: 26px;
+  background: repeating-linear-gradient(90deg, #b8f36a 0 2px, #82b647 2px 3px);
+  border-radius: 4px 4px 2px 2px;
+}
+.cap-shadow {
+  position: absolute;
+  width: 140px;
+  height: 18px;
+  left: calc(50% - 70px);
+  bottom: 26px;
+  border-radius: 50%;
+  background: #13302219;
+  filter: blur(9px);
+}
+.cap-pause {
+  position: absolute;
+  bottom: 0;
+  left: 4rem;
+  z-index: 1;
+}
+.graduation-art > label {
+  position: absolute;
+  bottom: -2px;
+  left: 5.4rem;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.cap-pause:checked ~ .cap-scene .graduation-cap {
+  animation-play-state: paused;
+}
+@keyframes cap-float {
+  0%,
+  100% {
+    transform: translateY(0) rotateX(-24deg) rotateY(-24deg) rotateZ(-10deg);
+  }
+  50% {
+    transform: translateY(-14px) rotateX(-16deg) rotateY(22deg) rotateZ(4deg);
+  }
+}
+@media (max-width: 640px) {
+  .directory-intro {
+    grid-template-columns: minmax(0, 1fr) 7rem;
+    gap: 0.5rem;
+  }
+  .directory-intro .page-title {
+    font-size: clamp(2.1rem, 7vw, 2.8rem);
+  }
+  .graduation-art {
+    height: 11rem;
+  }
+  .cap-scene {
+    transform: scale(0.57);
+    transform-origin: center;
+  }
+  .cap-pause {
+    left: 0;
+  }
+  .graduation-art > label {
+    left: 1.4rem;
+    font-size: 0.65rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .graduation-cap {
+    animation: none;
+  }
+  .cap-pause,
+  .graduation-art > label {
+    display: none;
+  }
+}

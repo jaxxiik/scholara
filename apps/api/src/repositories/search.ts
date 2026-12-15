@@ -1,4 +1,5 @@
 import { Prisma } from '@prisma/client';
+import { config } from '../config';
 import {
   countryRegionMap,
   deadlineRange,
@@ -13,6 +14,8 @@ export function buildSearchWhere(
 ): Prisma.Sql {
   const clauses: Prisma.Sql[] = [];
   if (!admin) {
+    if (config.NODE_ENV === 'production')
+      clauses.push(Prisma.sql`s."isSample"=false`);
     clauses.push(Prisma.sql`s."status"='PUBLISHED'::"ScholarshipStatus"`);
     clauses.push(
       Prisma.sql`(s."isRolling" OR s."deadline" IS NULL OR s."deadline">=${utcDay(now)})`,

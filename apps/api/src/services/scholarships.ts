@@ -83,7 +83,11 @@ export async function remove(id: string) {
 }
 export async function publicDetail(slug: string) {
   const item = await repo.bySlug(slug);
-  if (!item || item.status !== 'PUBLISHED')
+  if (
+    !item ||
+    item.status !== 'PUBLISHED' ||
+    (config.NODE_ENV === 'production' && item.isSample)
+  )
     throw new AppError(404, 'Scholarship not found');
   if (deadlineState(item) === 'gone')
     throw new AppError(410, 'This scholarship closed more than 30 days ago');

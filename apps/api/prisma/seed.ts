@@ -3,6 +3,10 @@ import { prisma } from '../src/db';
 import { scholarshipInputSchema, previewAwards } from '@scholara/shared';
 import { dedupeKey } from '../src/utils/dedupe';
 async function main() {
+  if (process.env.NODE_ENV === 'production')
+    throw new Error(
+      'Demo scholarship seeding is disabled in production. Use an isolated development database.',
+    );
   await prisma.siteSetting.upsert({
     where: { key: 'autoPublish' },
     create: { key: 'autoPublish', value: false },
