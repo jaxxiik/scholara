@@ -17,6 +17,6 @@ CSS source increased from **44,989 to 50,732 B** (+5,743 B). Production compiled
 
 Contrast measurement hides text glyphs temporarily and compares each visible text foreground against every rendered pixel within its text range, including the diagonal pattern and gradients. Clipped screen-reader labels and floating overlays are excluded. Both widths and all three page types pass: minimum **6.04:1** hero and **8.05:1** footer, above normal-text AA 4.5:1. The bright gold pool contains no white prose. Form placeholders use solid white backgrounds. This is a check of these viewport/content combinations, not a certification of all future pages.
 
-The admin login was separately checked: cream background, no background image/gradient and no sunrise component. The cap has no checkbox or motion. Gradients use explicit mobile/desktop pixel radii for browser compatibility; there are no blur, backdrop-filter or fixed-background effects.
+The admin login was separately checked: cream background, no background image/gradient and no sunrise component. A subsequent user request restores cap-only eight-second 3D motion without a checkbox; reduced-motion preferences still disable it. The captured pages and their backgrounds remain static. Gradients use explicit mobile/desktop pixel radii for browser compatibility; there are no blur, backdrop-filter or fixed-background effects.
 
 Raw measurements are in [sunrise-checks.json](sunrise-checks.json). Lint, typecheck, 248 Vitest tests, production webpack build and two homepage Playwright checks passed.

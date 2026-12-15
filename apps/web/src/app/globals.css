@@ -2714,3 +2714,19 @@ body {
 .editorial-footer .footer-bottom {
   color: #d6e9e2;
 }
+
+/* Cap-only motion; sunrise and footer backgrounds remain static. */
+@media (prefers-reduced-motion: no-preference) {
+  .graduation-cap {
+    animation: cap-float 8s ease-in-out infinite;
+  }
+}
+@keyframes cap-float {
+  0%,
+  100% {
+    transform: translateY(0) rotateX(-24deg) rotateY(-24deg) rotateZ(-10deg);
+  }
+  50% {
+    transform: translateY(-14px) rotateX(-16deg) rotateY(22deg) rotateZ(4deg);
+  }
+}
