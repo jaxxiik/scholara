@@ -1,11 +1,16 @@
+import { socialMetadata } from '@/lib/social-metadata';
 import { InfoPage } from '@/components/info-page';
 export const metadata = {
   title: 'Privacy Policy',
   description:
     'How Scholara handles essential storage, optional anonymous activity counts and staff information.',
   alternates: { canonical: '/privacy' },
-  openGraph: { title: 'Scholara Privacy Policy', url: '/privacy' },
-  twitter: { card: 'summary', title: 'Scholara Privacy Policy' },
+  ...socialMetadata({
+    title: 'Scholara Privacy Policy',
+    description:
+      'How Scholara handles essential storage, optional anonymous activity counts and staff information.',
+    url: '/privacy',
+  }),
 };
 export default function Privacy() {
   return (

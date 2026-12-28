@@ -3,6 +3,7 @@ import { scholarshipInputSchema, type Scholarship } from '@scholara/shared';
 import {
   scholarshipStructuredData,
   serializeStructuredData,
+  siteStructuredData,
   structuredDataSchema,
 } from './structured-data';
 const fixture: Scholarship = {
@@ -42,6 +43,17 @@ describe('scholarship JSON-LD', () => {
       document['@graph'][1].itemListElement.map((v) => v.position),
     ).toEqual([1, 2, 3]);
     expect(document['@graph'][0]).not.toHaveProperty('applicationDeadline');
+  });
+  it('identifies the site and its publisher with absolute URLs', () => {
+    const [organization, website] = siteStructuredData(
+      'https://scholara.example/',
+    )['@graph'];
+    expect(organization).toMatchObject({
+      '@type': 'Organization',
+      url: 'https://scholara.example/',
+      logo: 'https://scholara.example/brand/public/icon-512.png',
+    });
+    expect(website?.publisher).toEqual({ '@id': organization?.['@id'] });
   });
   it('prevents scholarship text from closing a script element', () => {
     const text = serializeStructuredData(

@@ -1,3 +1,4 @@
+import { socialMetadata } from '@/lib/social-metadata';
 import { publicApi } from '@/lib/api';
 import type { FaqEntry } from '@scholara/shared';
 import Link from 'next/link';
@@ -7,8 +8,12 @@ export const metadata = {
   description:
     'Answers about scholarship filters, verification, costs and privacy.',
   alternates: { canonical: '/faq' },
-  openGraph: { title: 'Scholara FAQs', url: '/faq' },
-  twitter: { card: 'summary', title: 'Scholara FAQs' },
+  ...socialMetadata({
+    title: 'Scholara FAQs',
+    description:
+      'Answers about scholarship filters, verification, costs and privacy.',
+    url: '/faq',
+  }),
 };
 export default async function FAQ() {
   const faqs = await publicApi<FaqEntry[]>('/faqs').catch(() => []);

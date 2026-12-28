@@ -3,6 +3,7 @@ import { NewsletterLink } from './newsletter-link';
 import { BrandLogo } from './brand-logo';
 import { footerCopy } from '@/content/site-copy';
 import { AssistantLauncher } from './assistant/launcher';
+import { FooterCollections } from './collection-links';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { CookiePreferences } from './cookie-preferences';
@@ -110,6 +111,9 @@ export function PublicFooter() {
             <Link href="/scholarships?eligibilityScope=WORLDWIDE">
               Open Worldwide
             </Link>
+            <Suspense fallback={null}>
+              <FooterCollections />
+            </Suspense>
             <Link href="/about">About Us</Link>
             <Link href="/how-we-verify">How We Verify</Link>
             <Link href="/contact">Contact</Link>

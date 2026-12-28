@@ -1,3 +1,5 @@
+import { socialMetadata } from '@/lib/social-metadata';
+import { LandingOverview } from '@/components/landing-overview';
 import { SunriseHero } from '@/components/sunrise-hero';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { findCountry } from '@scholara/shared';
@@ -21,12 +23,11 @@ export async function generateMetadata({
     title: `Scholarships in ${c.name}`,
     description: `Explore scholarships in ${c.name}. Compare funding, eligibility, English requirements and out-of-pocket costs.`,
     alternates: { canonical: path },
-    twitter: {
-      card: 'summary' as const,
-      title: `Scholarships in ${c.name}`,
+    ...socialMetadata({
+      title: `Scholarships in ${c.name} | Scholara`,
       description: `Compare funding and eligibility for study in ${c.name}.`,
-    },
-    openGraph: { title: `Scholarships in ${c.name} | Scholara`, url: path },
+      url: path,
+    }),
     robots: Object.values(await searchParams).some(Boolean)
       ? { index: false, follow: true }
       : undefined,
@@ -72,6 +73,17 @@ export default async function Country({
             Nationality restrictions still apply—check each eligibility
             snapshot.
           </p>
+          <LandingOverview
+            heading={`Studying in ${c.name}: at a glance`}
+            locked={{ hostCountry: [c.code] }}
+          >
+            <p>
+              Visa rules, visa fees and proof-of-funds requirements for {c.name}{' '}
+              depend on your nationality and can change. Check them with the
+              country’s official immigration service, and check with the
+              provider whether travel and health insurance are covered.
+            </p>
+          </LandingOverview>
           <SearchResults
             params={await searchParams}
             base={'/scholarships/country/' + c.slug}

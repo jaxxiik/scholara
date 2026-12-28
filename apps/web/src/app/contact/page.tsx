@@ -1,3 +1,4 @@
+import { socialMetadata } from '@/lib/social-metadata';
 import { ContactForm } from '@/components/contact-form';
 import { InfoPage } from '@/components/info-page';
 export const metadata = {
@@ -5,8 +6,12 @@ export const metadata = {
   description:
     'Contact the Scholara team with scholarship questions or corrections.',
   alternates: { canonical: '/contact' },
-  openGraph: { title: 'Contact Scholara', url: '/contact' },
-  twitter: { card: 'summary', title: 'Contact Scholara' },
+  ...socialMetadata({
+    title: 'Contact Scholara',
+    description:
+      'Contact the Scholara team with scholarship questions or corrections.',
+    url: '/contact',
+  }),
 };
 export default function Contact() {
   return (

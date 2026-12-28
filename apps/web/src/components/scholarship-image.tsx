@@ -20,7 +20,8 @@ export function ScholarshipImage({
             ? '(max-width: 900px) 100vw, 852px'
             : '(max-width: 700px) 100vw, 350px'
         }
-        loading="lazy"
+        loading={detail ? 'eager' : 'lazy'}
+        fetchPriority={detail ? 'high' : undefined}
       />
     );
   return (

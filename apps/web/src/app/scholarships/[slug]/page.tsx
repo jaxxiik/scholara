@@ -1,3 +1,4 @@
+import { socialMetadata } from '@/lib/social-metadata';
 import { SunriseHero } from '@/components/sunrise-hero';
 import { PreviewNotice } from '@/components/preview-notice';
 import { presentScholarship } from '@/lib/presentation';
@@ -47,22 +48,15 @@ export async function generateMetadata({
       title: s.isSample ? 'Preview: ' + s.title : s.title,
       description: s.summary,
       alternates: { canonical: path },
-      openGraph: {
+      ...socialMetadata({
         type: 'article',
         title: s.title,
         description: s.summary,
         url: path,
-        ...(s.bannerImageUrl
-          ? { images: [{ url: s.bannerImageUrl, alt: s.title }] }
-          : {}),
-      },
-      twitter: {
-        card: s.bannerImageUrl
-          ? ('summary_large_image' as const)
-          : ('summary' as const),
-        title: s.title,
-        description: s.summary,
-      },
+        image: s.bannerImageUrl
+          ? { url: s.bannerImageUrl, alt: s.title }
+          : null,
+      }),
       robots: s.isSample ? { index: false, follow: false } : undefined,
     };
   } catch {

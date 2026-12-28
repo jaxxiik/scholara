@@ -1,3 +1,5 @@
+import { socialMetadata } from '@/lib/social-metadata';
+import { BrowseCollections } from '@/components/collection-links';
 import { SunriseHero } from '@/components/sunrise-hero';
 import { GraduationCap } from '@/components/graduation-cap';
 import { PublicHeader, PublicFooter } from '@/components/public-shell';
@@ -14,13 +16,12 @@ export async function generateMetadata({
     description:
       'Filter scholarships by host country, degree, funding, English proof and deadline.',
     alternates: { canonical: '/scholarships' },
-    twitter: {
-      card: 'summary' as const,
+    ...socialMetadata({
       title: 'Find scholarships | Scholara',
       description:
         'Filter scholarships by eligibility, country, funding and deadlines.',
-    },
-    openGraph: { title: 'Find scholarships | Scholara', url: '/scholarships' },
+      url: '/scholarships',
+    }),
     robots: Object.values(p).some(Boolean)
       ? { index: false, follow: true }
       : undefined,
@@ -48,6 +49,7 @@ export default async function Scholarships({
             official source.
           </p>
           <SearchResults params={await searchParams} />
+          <BrowseCollections />
         </div>
       </main>
       <PublicFooter />

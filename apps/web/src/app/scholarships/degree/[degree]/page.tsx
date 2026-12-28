@@ -1,3 +1,5 @@
+import { socialMetadata } from '@/lib/social-metadata';
+import { LandingOverview } from '@/components/landing-overview';
 import { SunriseHero } from '@/components/sunrise-hero';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { degreeOptions } from '@scholara/shared';
@@ -7,6 +9,19 @@ import { filterSchema } from '@scholara/shared';
 import { SearchResults } from '@/components/search-results';
 import { PublicHeader, PublicFooter } from '@/components/public-shell';
 import type { SearchParams } from '@/lib/search';
+const degreeAdvice: Record<(typeof degreeOptions)[number]['value'], string> = {
+  BACHELOR:
+    'Check which secondary-school certificates and grades the provider accepts, and whether funding covers every year of the degree or must be renewed.',
+  MASTER:
+    'Check whether you need a separate university admission before applying for funding, and whether the award covers the full length of the programme.',
+  PHD: 'Check whether you need a supervisor or research proposal before applying, and how many years of tuition and living costs are funded.',
+  FELLOWSHIP:
+    'Check the expected career stage, whether you must be affiliated with an institution, and what the stipend is meant to cover.',
+  POSTDOC:
+    'Check how recently your PhD must have been awarded, whether a host institution must support you, and whether research costs are included.',
+  INTERNSHIP:
+    'Check whether you must be enrolled as a student, whether the placement is paid, and who arranges housing and work permission.',
+};
 function findDegree(value: string) {
   return degreeOptions.find(
     (d) => d.slug === value || d.value.toLowerCase() === value.toLowerCase(),
@@ -26,12 +41,11 @@ export async function generateMetadata({
     title: `${d.label} scholarships`,
     description: `Find ${d.label} funding with clear eligibility, application deadlines and transparent costs.`,
     alternates: { canonical: path },
-    twitter: {
-      card: 'summary' as const,
-      title: `${d.label} scholarships`,
+    ...socialMetadata({
+      title: `${d.label} scholarships | Scholara`,
       description: `Compare ${d.label} funding, requirements and costs.`,
-    },
-    openGraph: { title: `${d.label} scholarships | Scholara`, url: path },
+      url: path,
+    }),
     robots: Object.values(await searchParams).some(Boolean)
       ? { index: false, follow: true }
       : undefined,
@@ -75,6 +89,12 @@ export default async function Degree({
             Explore funding for your next stage of learning. Filter by
             destination, costs and requirements.
           </p>
+          <LandingOverview
+            heading={`${d.label} funding: at a glance`}
+            locked={{ degreeLevel: [d.value] }}
+          >
+            <p>{degreeAdvice[d.value]}</p>
+          </LandingOverview>
           <SearchResults
             params={await searchParams}
             base={'/scholarships/degree/' + d.slug}

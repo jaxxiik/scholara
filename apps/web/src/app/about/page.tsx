@@ -1,3 +1,4 @@
+import { socialMetadata } from '@/lib/social-metadata';
 import Link from 'next/link';
 import { InfoPage } from '@/components/info-page';
 export const metadata = {
@@ -5,8 +6,12 @@ export const metadata = {
   description:
     'A clearer path to scholarships for African and international students.',
   alternates: { canonical: '/about' },
-  openGraph: { title: 'About Scholara', url: '/about' },
-  twitter: { card: 'summary', title: 'About Scholara' },
+  ...socialMetadata({
+    title: 'About Scholara',
+    description:
+      'A clearer path to scholarships for African and international students.',
+    url: '/about',
+  }),
 };
 export default function About() {
   return (

@@ -85,6 +85,29 @@ export function scholarshipStructuredData(s: Scholarship, origin: string) {
     ],
   });
 }
+export function siteStructuredData(origin: string) {
+  const base = new URL(origin).origin;
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Organization',
+        '@id': base + '/#organization',
+        name: 'Scholara',
+        url: base + '/',
+        logo: base + '/brand/public/icon-512.png',
+      },
+      {
+        '@type': 'WebSite',
+        '@id': base + '/#website',
+        name: 'Scholara',
+        url: base + '/',
+        inLanguage: 'en',
+        publisher: { '@id': base + '/#organization' },
+      },
+    ],
+  };
+}
 export function serializeStructuredData(value: unknown) {
   return JSON.stringify(value).replace(/</g, '\\u003c');
 }

@@ -1,11 +1,16 @@
+import { socialMetadata } from '@/lib/social-metadata';
 import { InfoPage } from '@/components/info-page';
 export const metadata = {
   title: 'How we verify scholarships',
   description:
     'Understand official-link checks, eligibility evidence and financial transparency at Scholara.',
   alternates: { canonical: '/how-we-verify' },
-  openGraph: { title: 'How we verify scholarships', url: '/how-we-verify' },
-  twitter: { card: 'summary', title: 'How we verify scholarships' },
+  ...socialMetadata({
+    title: 'How we verify scholarships',
+    description:
+      'Understand official-link checks, eligibility evidence and financial transparency at Scholara.',
+    url: '/how-we-verify',
+  }),
 };
 export default function Verify() {
   return (

@@ -1,9 +1,19 @@
+import { socialMetadata } from '@/lib/social-metadata';
+import { BrowseCollections } from '@/components/collection-links';
+import {
+  serializeStructuredData,
+  siteStructuredData,
+} from '@/lib/structured-data';
 import Link from 'next/link';
 import { GraduationCap } from '@/components/graduation-cap';
 import { SunriseHero } from '@/components/sunrise-hero';
 import { PublicHeader, PublicFooter } from '@/components/public-shell';
 import { SearchResults } from '@/components/search-results';
 import { parseSearch, removeFilter, type SearchParams } from '@/lib/search';
+const homeTitle =
+  'Scholarships for African & International Students | Scholara';
+const homeDescription =
+  'Find scholarships open to African and international students, with clear eligibility, real costs, deadlines and direct official links.';
 export async function generateMetadata({
   searchParams,
 }: {
@@ -12,18 +22,13 @@ export async function generateMetadata({
   const p = await searchParams;
   return {
     alternates: { canonical: '/' },
-    twitter: {
-      card: 'summary' as const,
-      title: 'Scholara — Funding your next chapter',
-      description:
-        'Scholarships with clear eligibility, official links and honest costs.',
-    },
-    openGraph: {
-      title: 'Scholara — Funding your next chapter',
-      description:
-        'Find scholarships with clear eligibility, real costs and direct official links.',
+    title: { absolute: homeTitle },
+    description: homeDescription,
+    ...socialMetadata({
+      title: homeTitle,
+      description: homeDescription,
       url: '/',
-    },
+    }),
     robots: Object.values(p).some(Boolean)
       ? { index: false, follow: true }
       : undefined,
@@ -147,7 +152,18 @@ export default async function Home({
             locked={{ limit: 8 }}
             heroSearch
           />
+          <BrowseCollections />
         </div>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: serializeStructuredData(
+              siteStructuredData(
+                process.env.WEB_URL ?? 'http://localhost:3000',
+              ),
+            ),
+          }}
+        />
       </main>
       <PublicFooter />
     </>

@@ -1,9 +1,13 @@
 import type { Metadata } from 'next';
+import { socialMetadata } from '@/lib/social-metadata';
 import './globals.css';
+const title = 'Scholarships for African & International Students | Scholara';
+const description =
+  'Scholarships with clear eligibility, transparent costs and direct official links.';
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.WEB_URL ?? 'http://localhost:3000'),
   title: {
-    default: 'Scholara — Funding your next chapter',
+    default: title,
     template: '%s | Scholara',
   },
   icons: {
@@ -13,19 +17,8 @@ export const metadata: Metadata = {
     ],
     apple: '/brand/public/apple-touch-icon.png',
   },
-  openGraph: {
-    images: [
-      {
-        url: '/brand/og-image.png',
-        width: 1200,
-        height: 630,
-        alt: 'Scholara — scholarship discovery',
-      },
-    ],
-  },
-  twitter: { card: 'summary_large_image', images: ['/brand/og-image.png'] },
-  description:
-    'Scholarships as structured data. Clear eligibility, transparent costs, direct official links.',
+  description,
+  ...socialMetadata({ title, description }),
 };
 export default function RootLayout({
   children,

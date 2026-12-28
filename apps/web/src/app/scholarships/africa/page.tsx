@@ -1,3 +1,5 @@
+import { socialMetadata } from '@/lib/social-metadata';
+import { LandingOverview } from '@/components/landing-overview';
 import { SunriseHero } from '@/components/sunrise-hero';
 import { notFound } from 'next/navigation';
 import { SearchResults } from '@/components/search-results';
@@ -10,12 +12,11 @@ export const metadata = {
   description:
     'Find scholarships open to African students, with nationality exclusions, transparent costs and direct official portals.',
   alternates: { canonical: '/scholarships/africa' },
-  openGraph: {
+  ...socialMetadata({
     title: 'Scholarships for African students | Scholara',
     description: 'Compare funding, eligibility and application costs.',
     url: '/scholarships/africa',
-  },
-  twitter: { card: 'summary', title: 'Scholarships for African students' },
+  }),
 };
 export default async function Africa({
   searchParams,
@@ -43,6 +44,14 @@ export default async function Africa({
             nationality and any excluded countries in each listing; regional
             eligibility does not override an explicit exclusion.
           </p>
+          <LandingOverview heading="At a glance" locked={locked}>
+            <p>
+              “Open to African students” does not always mean every African
+              country. Before you apply, confirm your nationality on the
+              official site, whether an application fee applies, and who pays
+              for the visa, flights and health insurance.
+            </p>
+          </LandingOverview>
           <SearchResults
             params={await searchParams}
             base="/scholarships/africa"
